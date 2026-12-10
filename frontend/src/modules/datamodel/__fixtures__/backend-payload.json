@@ -1,0 +1,6505 @@
+{
+ "source": "lakebase",
+ "as_of": null,
+ "degraded_reason": null,
+ "data": {
+  "schemas": [
+   {
+    "name": "stryker_uc06_tender_planning",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning",
+    "store": "uc",
+    "comment": "Unity Catalog medallion (bronze -> silver -> gold), synthetic and deterministic"
+   },
+   {
+    "name": "lakebase:stryker_uc06_tender_planning",
+    "full_name": "stryker_uc06_tender_planning",
+    "store": "lakebase",
+    "layer": "lakebase_app",
+    "comment": "Lakebase Postgres schema created and owned by the app service principal"
+   }
+  ],
+  "tables": [
+   {
+    "id": "stryker_uc06_tender_planning.bronze_base_tender_header",
+    "name": "bronze_base_tender_header",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "bronze",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.bronze_base_tender_header",
+    "domain": "Tenders & BOQ",
+    "comment": "Base Tender Data \u2014 tender header sheet maintained by Tender Operations in Excel (one row per tender). Raw as delivered: dates are dd-MMM-yyyy text, values in INR lakh.",
+    "primary_key": [
+     "tender_id"
+    ],
+    "columns": [
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Internal tender id (TND-YYYY-NNNN) used across every tracker",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "tender_ref_no",
+      "type": "STRING",
+      "comment": "Buyer / portal tender reference (GeM bid number, CPPP tender id or state-portal number)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "portal",
+      "type": "STRING",
+      "comment": "Procurement channel: GEM (Government e-Marketplace), CPPP (eprocure.gov.in), STATE_PORTAL, PRIVATE_RFQ",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_name",
+      "type": "STRING",
+      "comment": "Issuing institution (government hospital, AIIMS/INI, ESIC, defence, PSU or private chain)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_type_raw",
+      "type": "STRING",
+      "comment": "Buyer type as typed in the Excel sheet (free text; standardised to govt_class in silver)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_city",
+      "type": "STRING",
+      "comment": "Buyer city",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_state",
+      "type": "STRING",
+      "comment": "Buyer state / union territory",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "region",
+      "type": "STRING",
+      "comment": "Stryker India sales region: North, South, East, West",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "jde_an8",
+      "type": "BIGINT",
+      "comment": "JDE address-book number (AN8) of the buyer as sold-to customer",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_title",
+      "type": "STRING",
+      "comment": "Tender title / scope",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise_code",
+      "type": "STRING",
+      "comment": "Primary franchise: JR, TRAUMA, SPINE, NEURO, ENDO, MEDICAL, INSTRUMENTS",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "strategic_flag",
+      "type": "STRING",
+      "comment": "Y when Sales/GLO marked the tender strategically important (reference site, national rate contract)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "strategic_reason",
+      "type": "STRING",
+      "comment": "Why the tender is strategic (free text)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "publish_date",
+      "type": "STRING",
+      "comment": "Tender publish date (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bid_due_date",
+      "type": "STRING",
+      "comment": "Bid submission due date (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bid_open_date",
+      "type": "STRING",
+      "comment": "Financial bid opening date when opened (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "estimated_value_lakh",
+      "type": "DOUBLE",
+      "comment": "Estimated tender value in INR lakh (1 lakh = 100,000 INR) from the BOQ",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "emd_lakh",
+      "type": "DOUBLE",
+      "comment": "Earnest money deposit in INR lakh",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "contract_type",
+      "type": "STRING",
+      "comment": "ONE_TIME, RATE_CONTRACT_1Y, RATE_CONTRACT_2Y or RATE_CONTRACT_3Y",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "delivery_period_days",
+      "type": "INT",
+      "comment": "Delivery period from purchase order, in days",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_stage",
+      "type": "STRING",
+      "comment": "IDENTIFIED, BID_SUBMITTED, TECH_EVAL, FIN_EVAL, AWARDED, IN_FULFILMENT, COMPLETED, LOST or CANCELLED",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "po_number",
+      "type": "STRING",
+      "comment": "Buyer purchase order / supply order number once awarded",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "po_date",
+      "type": "STRING",
+      "comment": "Purchase order date (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "required_by_date",
+      "type": "STRING",
+      "comment": "Delivery due date per the PO (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sales_owner",
+      "type": "STRING",
+      "comment": "Key account manager owning the tender",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_ops_owner",
+      "type": "STRING",
+      "comment": "Tender Operations owner",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "remarks",
+      "type": "STRING",
+      "comment": "Free-text remarks from the sheet",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "last_updated",
+      "type": "STRING",
+      "comment": "Sheet last-updated date (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.bronze_base_tender_lines",
+    "name": "bronze_base_tender_lines",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "bronze",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.bronze_base_tender_lines",
+    "domain": "Tenders & BOQ",
+    "comment": "Base Tender Data \u2014 BOQ (bill of quantities) sheet: one row per tender line item mapped to a Stryker SKU.",
+    "primary_key": [
+     "tender_id",
+     "boq_line_no"
+    ],
+    "columns": [
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id (bronze_base_tender_header.tender_id)",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id"
+     },
+     {
+      "name": "boq_line_no",
+      "type": "INT",
+      "comment": "BOQ line number within the tender",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "item_number",
+      "type": "STRING",
+      "comment": "Stryker SKU = JDE 2nd item number (F4101.IMLITM)",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master.IMLITM"
+     },
+     {
+      "name": "boq_item_description",
+      "type": "STRING",
+      "comment": "Item description as written in the buyer's BOQ",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "requested_qty",
+      "type": "INT",
+      "comment": "Quantity requested by the buyer",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "uom",
+      "type": "STRING",
+      "comment": "Unit of measure (EA)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "quoted_unit_price_inr",
+      "type": "DOUBLE",
+      "comment": "Stryker quoted unit price, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "line_value_inr",
+      "type": "DOUBLE",
+      "comment": "requested_qty x quoted_unit_price_inr, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "required_by_date",
+      "type": "STRING",
+      "comment": "Required-by date for the line (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.bronze_l1_bids",
+    "name": "bronze_l1_bids",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "bronze",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.bronze_l1_bids",
+    "domain": "Bids (L1)",
+    "comment": "L1 Bids sheet \u2014 bidders and quoted totals captured from the portal bid-opening statement (rank L1 = lowest evaluated bid).",
+    "primary_key": [
+     "bid_id"
+    ],
+    "columns": [
+     {
+      "name": "bid_id",
+      "type": "STRING",
+      "comment": "Row id in the L1 Bids sheet",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id"
+     },
+     {
+      "name": "bidder_name",
+      "type": "STRING",
+      "comment": "Bidder (Stryker India or competitor)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "is_stryker",
+      "type": "STRING",
+      "comment": "Y for Stryker's own bid",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "quoted_total_inr",
+      "type": "DOUBLE",
+      "comment": "Quoted total in INR (null until the financial bid is opened, except Stryker's own)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "rank_label",
+      "type": "STRING",
+      "comment": "L1, L2, L3 ... after financial opening; null while unopened",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "technically_qualified",
+      "type": "STRING",
+      "comment": "Y, N or PENDING (technical evaluation outcome)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bid_opened_on",
+      "type": "STRING",
+      "comment": "Financial bid opening date (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "source_sheet",
+      "type": "STRING",
+      "comment": "Name of the source sheet",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.bronze_finalized_tender_priority",
+    "name": "bronze_finalized_tender_priority",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "bronze",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.bronze_finalized_tender_priority",
+    "domain": "Priority & decisions",
+    "comment": "Finalized Tender Priority sheet \u2014 the legacy manual priority (Critical/High/Medium/Low) agreed by Business Heads over email before this app.",
+    "primary_key": [
+     "tender_id"
+    ],
+    "columns": [
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id"
+     },
+     {
+      "name": "finalized_priority",
+      "type": "STRING",
+      "comment": "Legacy priority label: Critical, High, Medium or Low",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "finalized_by",
+      "type": "STRING",
+      "comment": "Business Head who finalized it (name as written in the sheet)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "finalized_on",
+      "type": "STRING",
+      "comment": "Date finalized (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "basis_remarks",
+      "type": "STRING",
+      "comment": "Basis noted in the sheet",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.bronze_demand_fulfilment_workbook",
+    "name": "bronze_demand_fulfilment_workbook",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "bronze",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.bronze_demand_fulfilment_workbook",
+    "domain": "Fulfilment & manual updates",
+    "comment": "Demand Team Fulfilment Workbook \u2014 the demand planners' plan per tender x SKU: planned source branch, quantity, status and import ETA.",
+    "primary_key": [
+     "workbook_row_id"
+    ],
+    "columns": [
+     {
+      "name": "workbook_row_id",
+      "type": "STRING",
+      "comment": "Row id in the workbook",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id"
+     },
+     {
+      "name": "item_number",
+      "type": "STRING",
+      "comment": "Stryker SKU (JDE 2nd item number)",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master.IMLITM"
+     },
+     {
+      "name": "requested_qty",
+      "type": "INT",
+      "comment": "Requested quantity copied from the BOQ",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "planned_qty",
+      "type": "INT",
+      "comment": "Quantity the demand team plans to supply",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "planned_source_branch",
+      "type": "STRING",
+      "comment": "Planned JDE branch/plant (IN10 Gurugram, IN20 Bhiwandi, IN30 Chennai, IN40 Kolkata, IN50 Bengaluru, IN60 Hyderabad)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "planned_dispatch_date",
+      "type": "STRING",
+      "comment": "Planned dispatch date (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "plan_status",
+      "type": "STRING",
+      "comment": "Planner status: Allocated, Stock awaited, Import indent raised, Partially available, Quality hold, Dispatched, Bid planning, Capacity check, Reserved for bid, Bid lost - release",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "import_indent_eta",
+      "type": "STRING",
+      "comment": "ETA of the import indent covering a shortage (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "demand_planner",
+      "type": "STRING",
+      "comment": "Demand planner owning the row",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "remarks",
+      "type": "STRING",
+      "comment": "Planner remarks",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.bronze_tender_fulfilment_tracker",
+    "name": "bronze_tender_fulfilment_tracker",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "bronze",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.bronze_tender_fulfilment_tracker",
+    "domain": "Fulfilment & manual updates",
+    "comment": "Summarized Tender Fulfilment Tracker \u2014 Tender Ops' manual roll-up of supplied vs requested per tender (can drift from JDE).",
+    "primary_key": [
+     "tracker_row_id"
+    ],
+    "columns": [
+     {
+      "name": "tracker_row_id",
+      "type": "STRING",
+      "comment": "Row id in the tracker",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id"
+     },
+     {
+      "name": "total_requested_qty",
+      "type": "INT",
+      "comment": "Total requested quantity (all BOQ lines)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "total_supplied_qty",
+      "type": "INT",
+      "comment": "Total supplied quantity as typed by Tender Ops",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "supply_pct",
+      "type": "DOUBLE",
+      "comment": "Supplied / requested, percent, per the tracker",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "last_dispatch_date",
+      "type": "STRING",
+      "comment": "Last dispatch date (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_status",
+      "type": "STRING",
+      "comment": "Invoice status as typed: Pending, Partially invoiced, Invoiced to date, All invoiced",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tracker_remarks",
+      "type": "STRING",
+      "comment": "Tracker remarks",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "updated_by",
+      "type": "STRING",
+      "comment": "Who updated the row",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "updated_on",
+      "type": "STRING",
+      "comment": "Last update date (dd-MMM-yyyy text)",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master",
+    "name": "bronze_jde_f4101_item_master",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "bronze",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.bronze_jde_f4101_item_master",
+    "domain": "Inventory (JDE)",
+    "comment": "JDE E1 F4101 Item Master extract (IM prefix) \u2014 Stryker India SKU master.",
+    "primary_key": [
+     "IMITM"
+    ],
+    "columns": [
+     {
+      "name": "IMITM",
+      "type": "BIGINT",
+      "comment": "IMITM: short item number (8-digit internal key)",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "IMLITM",
+      "type": "STRING",
+      "comment": "IMLITM: 2nd item number = Stryker catalogue SKU",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "IMAITM",
+      "type": "STRING",
+      "comment": "IMAITM: 3rd item number (stock code)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "IMDSC1",
+      "type": "STRING",
+      "comment": "IMDSC1: description line 1 (30 chars)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "IMDSC2",
+      "type": "STRING",
+      "comment": "IMDSC2: description line 2",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "IMSRP1",
+      "type": "STRING",
+      "comment": "IMSRP1: sales category code 1 = franchise (JR, TRAUMA, SPINE, NEURO, ENDO, MEDICAL, INSTRUMENTS)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "IMSRP2",
+      "type": "STRING",
+      "comment": "IMSRP2: sales category code 2 = product line",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "IMUOM1",
+      "type": "STRING",
+      "comment": "IMUOM1: primary unit of measure",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "IMSTKT",
+      "type": "STRING",
+      "comment": "IMSTKT: stocking type (S = stocked)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "IMGLPT",
+      "type": "STRING",
+      "comment": "IMGLPT: G/L class (IN30 implants, IN40 capital equipment)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "IMLNTY",
+      "type": "STRING",
+      "comment": "IMLNTY: line type (S = stock)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "IMLOTS",
+      "type": "STRING",
+      "comment": "IMLOTS: lot-control flag (1 = lot controlled)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "IMUPRC",
+      "type": "DOUBLE",
+      "comment": "List price, INR (from the F4106 base price, carried for convenience)",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.bronze_jde_f41021_item_location",
+    "name": "bronze_jde_f41021_item_location",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "bronze",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.bronze_jde_f41021_item_location",
+    "domain": "Inventory (JDE)",
+    "comment": "JDE E1 F41021 Item Location extract (LI prefix) \u2014 on-hand and commitments per item x branch/plant x location x lot. Quantities in EA, display decimals 0. Dates are JDE Julian CYYDDD.",
+    "primary_key": [
+     "LIITM",
+     "LIMCU",
+     "LILOCN",
+     "LILOTN"
+    ],
+    "columns": [
+     {
+      "name": "LIITM",
+      "type": "BIGINT",
+      "comment": "LIITM: short item number (F4101.IMITM)",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master.IMITM"
+     },
+     {
+      "name": "LILITM",
+      "type": "STRING",
+      "comment": "LILITM: 2nd item number (SKU) carried from F4101 for readability",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LIMCU",
+      "type": "STRING",
+      "comment": "LIMCU: branch/plant business unit, right-justified in 12 chars (IN10 Gurugram DC, IN20 Bhiwandi DC, IN30 Chennai, IN40 Kolkata, IN50 Bengaluru, IN60 Hyderabad)",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "LILOCN",
+      "type": "STRING",
+      "comment": "LILOCN: storage location (aisle-bin-level)",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "LILOTN",
+      "type": "STRING",
+      "comment": "LILOTN: lot / serial number",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "LIPBIN",
+      "type": "STRING",
+      "comment": "LIPBIN: P = primary location, S = secondary",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LIGLPT",
+      "type": "STRING",
+      "comment": "LIGLPT: G/L class code",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LILOTS",
+      "type": "STRING",
+      "comment": "LILOTS: lot status code (blank = approved/available, H = quality hold)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LIPQOH",
+      "type": "INT",
+      "comment": "LIPQOH: quantity on hand (primary UOM)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LIHCOM",
+      "type": "INT",
+      "comment": "LIHCOM: hard-committed quantity (sales orders picked against this lot)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LIPCOM",
+      "type": "INT",
+      "comment": "LIPCOM: soft-committed quantity (sales/reservation orders entered, not yet picked)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LIFCOM",
+      "type": "INT",
+      "comment": "LIFCOM: future-committed quantity",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LIQOWO",
+      "type": "INT",
+      "comment": "LIQOWO: quantity on work order",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LIPREQ",
+      "type": "INT",
+      "comment": "LIPREQ: quantity on purchase order (inbound import indent)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LIQTTR",
+      "type": "INT",
+      "comment": "LIQTTR: quantity in transit",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LIQTIN",
+      "type": "INT",
+      "comment": "LIQTIN: quantity in inspection",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LILRCJ",
+      "type": "INT",
+      "comment": "LILRCJ: last receipt date (JDE Julian CYYDDD)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LIUPMJ",
+      "type": "INT",
+      "comment": "LIUPMJ: date updated (JDE Julian CYYDDD)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LITDAY",
+      "type": "INT",
+      "comment": "LITDAY: time of day updated (HHMMSS)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "LIUSER",
+      "type": "STRING",
+      "comment": "LIUSER: user id of the last update",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.bronze_jde_f4211_sales_order_detail",
+    "name": "bronze_jde_f4211_sales_order_detail",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "bronze",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.bronze_jde_f4211_sales_order_detail",
+    "domain": "Orders, invoices & shipments (JDE)",
+    "comment": "JDE E1 F4211 Sales Order Detail extract (SD prefix) \u2014 tender sales orders and reservation orders. SDVR01 carries the tender id. Dates are JDE Julian CYYDDD; SDLNID is the line number x 1000.",
+    "primary_key": [
+     "SDKCOO",
+     "SDDOCO",
+     "SDDCTO",
+     "SDLNID"
+    ],
+    "columns": [
+     {
+      "name": "SDKCOO",
+      "type": "STRING",
+      "comment": "SDKCOO: order company (00010 = Stryker India)",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "SDDOCO",
+      "type": "BIGINT",
+      "comment": "SDDOCO: sales order number",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "SDDCTO",
+      "type": "STRING",
+      "comment": "SDDCTO: order type (SO = sales order, S5 = bid reservation order)",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "SDLNID",
+      "type": "INT",
+      "comment": "SDLNID: line number x 1000 (1000 = line 1.000; 2001 = split line 2.001)",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "SDMCU",
+      "type": "STRING",
+      "comment": "SDMCU: shipping branch/plant (12-char right-justified)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDAN8",
+      "type": "BIGINT",
+      "comment": "SDAN8: sold-to address number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDSHAN",
+      "type": "BIGINT",
+      "comment": "SDSHAN: ship-to address number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDITM",
+      "type": "BIGINT",
+      "comment": "SDITM: short item number",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master.IMITM"
+     },
+     {
+      "name": "SDLITM",
+      "type": "STRING",
+      "comment": "SDLITM: 2nd item number (SKU)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDDSC1",
+      "type": "STRING",
+      "comment": "SDDSC1: item description",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDUOM",
+      "type": "STRING",
+      "comment": "SDUOM: transaction unit of measure",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDUORG",
+      "type": "INT",
+      "comment": "SDUORG: quantity ordered",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDSOQS",
+      "type": "INT",
+      "comment": "SDSOQS: quantity shipped",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDSOBK",
+      "type": "INT",
+      "comment": "SDSOBK: quantity backordered",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDSOCN",
+      "type": "INT",
+      "comment": "SDSOCN: quantity cancelled",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDUPRC",
+      "type": "DOUBLE",
+      "comment": "SDUPRC: unit price, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDAEXP",
+      "type": "DOUBLE",
+      "comment": "SDAEXP: extended price, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDTRDJ",
+      "type": "INT",
+      "comment": "SDTRDJ: order date (Julian)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDDRQJ",
+      "type": "INT",
+      "comment": "SDDRQJ: requested date (Julian)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDPDDJ",
+      "type": "INT",
+      "comment": "SDPDDJ: promised delivery date (Julian)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDADDJ",
+      "type": "INT",
+      "comment": "SDADDJ: actual ship date (Julian, 0 = not shipped)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDIVD",
+      "type": "INT",
+      "comment": "SDIVD: invoice date (Julian, 0 = not invoiced)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDDOC",
+      "type": "BIGINT",
+      "comment": "SDDOC: invoice document number (0 = not invoiced)",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.bronze_jde_f03b11_customer_ledger.RPDOC"
+     },
+     {
+      "name": "SDDCT",
+      "type": "STRING",
+      "comment": "SDDCT: invoice document type (RI)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDLTTR",
+      "type": "STRING",
+      "comment": "SDLTTR: last status (520 entered, 540 pick slip printed, 560 ship confirmed, 580 invoice printed, 620 sales updated)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDNXTR",
+      "type": "STRING",
+      "comment": "SDNXTR: next status (540 pick, 560 ship confirm, 580 print invoice, 620 sales update, 999 closed)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDVR01",
+      "type": "STRING",
+      "comment": "SDVR01: customer reference = tender id",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id"
+     },
+     {
+      "name": "SDVR02",
+      "type": "STRING",
+      "comment": "SDVR02: reference 2 = buyer PO / tender reference",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "SDSHPN",
+      "type": "BIGINT",
+      "comment": "SDSHPN: shipment number (F4215.XHSHPN, 0 = none)",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.bronze_jde_f4215_shipment_header.XHSHPN"
+     },
+     {
+      "name": "SDLNTY",
+      "type": "STRING",
+      "comment": "SDLNTY: line type",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.bronze_jde_f03b11_customer_ledger",
+    "name": "bronze_jde_f03b11_customer_ledger",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "bronze",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.bronze_jde_f03b11_customer_ledger",
+    "domain": "Orders, invoices & shipments (JDE)",
+    "comment": "JDE E1 F03B11 Customer Ledger extract (RP prefix) \u2014 tax invoices raised against tender sales orders. Dates are JDE Julian CYYDDD.",
+    "primary_key": [
+     "RPKCO",
+     "RPDOC",
+     "RPDCT",
+     "RPSFX"
+    ],
+    "columns": [
+     {
+      "name": "RPKCO",
+      "type": "STRING",
+      "comment": "RPKCO: document company",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "RPDOC",
+      "type": "BIGINT",
+      "comment": "RPDOC: invoice document number (= F4211.SDDOC)",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "RPDCT",
+      "type": "STRING",
+      "comment": "RPDCT: document type (RI = sales invoice)",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "RPSFX",
+      "type": "STRING",
+      "comment": "RPSFX: pay item",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "RPAN8",
+      "type": "BIGINT",
+      "comment": "RPAN8: customer address number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "RPDIVJ",
+      "type": "INT",
+      "comment": "RPDIVJ: invoice date (Julian)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "RPDDJ",
+      "type": "INT",
+      "comment": "RPDDJ: due date (Julian)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "RPAG",
+      "type": "DOUBLE",
+      "comment": "RPAG: gross amount, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "RPAAP",
+      "type": "DOUBLE",
+      "comment": "RPAAP: open amount, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "RPPST",
+      "type": "STRING",
+      "comment": "RPPST: pay status (A = approved/open, P = paid)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "RPSDOC",
+      "type": "BIGINT",
+      "comment": "RPSDOC: sales order number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "RPSDCT",
+      "type": "STRING",
+      "comment": "RPSDCT: sales order type",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "RPVR01",
+      "type": "STRING",
+      "comment": "RPVR01: reference = tender id",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "RPCRCD",
+      "type": "STRING",
+      "comment": "RPCRCD: currency code",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.bronze_jde_f4215_shipment_header",
+    "name": "bronze_jde_f4215_shipment_header",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "bronze",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.bronze_jde_f4215_shipment_header",
+    "domain": "Orders, invoices & shipments (JDE)",
+    "comment": "JDE E1 F4215 Shipment Header extract (XH prefix) \u2014 outbound shipments with carrier, AWB/LR number and status. Dates are JDE Julian CYYDDD.",
+    "primary_key": [
+     "XHSHPN"
+    ],
+    "columns": [
+     {
+      "name": "XHSHPN",
+      "type": "BIGINT",
+      "comment": "XHSHPN: shipment number",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "XHMCU",
+      "type": "STRING",
+      "comment": "XHMCU: origin branch/plant (12-char right-justified)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHAN8",
+      "type": "BIGINT",
+      "comment": "XHAN8: customer address number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHSHAN",
+      "type": "BIGINT",
+      "comment": "XHSHAN: ship-to address number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHSSTS",
+      "type": "STRING",
+      "comment": "XHSSTS: shipment status (10 created, 20 packed, 30 in transit, 40 at customer / GRN pending, 50 delivered with POD)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHCARS",
+      "type": "BIGINT",
+      "comment": "XHCARS: carrier address number (340011 Blue Dart, 340012 Safexpress, 340013 Gati, 340014 TCI Express, 340015 Delhivery, 340016 DTDC)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHMOT",
+      "type": "STRING",
+      "comment": "XHMOT: mode of transport (ROAD, AIR)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHVR01",
+      "type": "STRING",
+      "comment": "XHVR01: reference = AWB / lorry-receipt number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHPPDJ",
+      "type": "INT",
+      "comment": "XHPPDJ: promised ship date (Julian)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHPDDJ",
+      "type": "INT",
+      "comment": "XHPDDJ: promised delivery date (Julian)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHADDJ",
+      "type": "INT",
+      "comment": "XHADDJ: actual ship date (Julian)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHDLDJ",
+      "type": "INT",
+      "comment": "XHDLDJ: actual delivery date from the carrier POD integration (Julian, 0 = not delivered)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHWGTS",
+      "type": "DOUBLE",
+      "comment": "XHWGTS: shipment weight",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHWTUM",
+      "type": "STRING",
+      "comment": "XHWTUM: weight unit of measure",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "XHDOCO",
+      "type": "BIGINT",
+      "comment": "XHDOCO: related sales order number",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.silver_tender",
+    "name": "silver_tender",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "silver",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.silver_tender",
+    "domain": "Tenders & BOQ",
+    "comment": "Conformed tender header: parsed dates, INR values, standardised government classification.",
+    "primary_key": [
+     "tender_id"
+    ],
+    "columns": [
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id"
+     },
+     {
+      "name": "tender_ref_no",
+      "type": "STRING",
+      "comment": "Portal / buyer reference",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "portal",
+      "type": "STRING",
+      "comment": "Procurement channel",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_name",
+      "type": "STRING",
+      "comment": "Issuing institution",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "govt_class",
+      "type": "STRING",
+      "comment": "Standardised class: CENTRAL_AUTONOMOUS (AIIMS/INI), CENTRAL_GOVT, DEFENCE, ESIC, STATE_GOVT, PSU, PRIVATE",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "is_government",
+      "type": "BOOLEAN",
+      "comment": "True for every class except PRIVATE",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "is_strategic",
+      "type": "BOOLEAN",
+      "comment": "Strategic flag from the base sheet",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "strategic_reason",
+      "type": "STRING",
+      "comment": "Why strategic",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_city",
+      "type": "STRING",
+      "comment": "Buyer city",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_state",
+      "type": "STRING",
+      "comment": "Buyer state",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "region",
+      "type": "STRING",
+      "comment": "Sales region",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "jde_an8",
+      "type": "BIGINT",
+      "comment": "JDE sold-to address number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_title",
+      "type": "STRING",
+      "comment": "Tender title",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise_code",
+      "type": "STRING",
+      "comment": "Primary franchise code",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise",
+      "type": "STRING",
+      "comment": "Primary franchise name",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "publish_date",
+      "type": "DATE",
+      "comment": "Publish date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bid_due_date",
+      "type": "DATE",
+      "comment": "Bid due date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bid_open_date",
+      "type": "DATE",
+      "comment": "Financial bid opening date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "estimated_value_inr",
+      "type": "DOUBLE",
+      "comment": "Estimated value, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "emd_inr",
+      "type": "DOUBLE",
+      "comment": "EMD, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "contract_type",
+      "type": "STRING",
+      "comment": "Contract type",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "delivery_period_days",
+      "type": "INT",
+      "comment": "Delivery period, days",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "stage",
+      "type": "STRING",
+      "comment": "Tender stage",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "po_number",
+      "type": "STRING",
+      "comment": "Buyer PO number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "po_date",
+      "type": "DATE",
+      "comment": "PO date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "required_by_date",
+      "type": "DATE",
+      "comment": "Delivery due date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sales_owner",
+      "type": "STRING",
+      "comment": "Key account manager",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_ops_owner",
+      "type": "STRING",
+      "comment": "Tender Ops owner",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "remarks",
+      "type": "STRING",
+      "comment": "Remarks",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.silver_tender_line",
+    "name": "silver_tender_line",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "silver",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.silver_tender_line",
+    "domain": "Tenders & BOQ",
+    "comment": "Tender BOQ line conformed with the SKU master and the demand team's plan (planned branch, quantity, status, import ETA).",
+    "primary_key": [
+     "tender_id",
+     "line_no"
+    ],
+    "columns": [
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.silver_tender.tender_id"
+     },
+     {
+      "name": "line_no",
+      "type": "INT",
+      "comment": "BOQ line number",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "sku",
+      "type": "STRING",
+      "comment": "Stryker SKU (JDE 2nd item number)",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.silver_item.sku"
+     },
+     {
+      "name": "short_item",
+      "type": "BIGINT",
+      "comment": "JDE short item number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sku_description",
+      "type": "STRING",
+      "comment": "SKU description (F4101)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise_code",
+      "type": "STRING",
+      "comment": "Franchise of the SKU",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "requested_qty",
+      "type": "INT",
+      "comment": "Requested quantity",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "unit_price_inr",
+      "type": "DOUBLE",
+      "comment": "Quoted unit price, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "line_value_inr",
+      "type": "DOUBLE",
+      "comment": "Line value, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "required_by_date",
+      "type": "DATE",
+      "comment": "Required-by date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "planned_branch",
+      "type": "STRING",
+      "comment": "Planned source branch (workbook)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "planned_qty",
+      "type": "INT",
+      "comment": "Planned quantity (workbook)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "plan_status",
+      "type": "STRING",
+      "comment": "Planner status (workbook)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "import_eta",
+      "type": "DATE",
+      "comment": "Import indent ETA (workbook)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "demand_planner",
+      "type": "STRING",
+      "comment": "Demand planner",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.silver_bid",
+    "name": "silver_bid",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "silver",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.silver_bid",
+    "domain": "Bids (L1)",
+    "comment": "Conformed bids with numeric rank and the Stryker flag.",
+    "primary_key": [
+     "bid_id"
+    ],
+    "columns": [
+     {
+      "name": "bid_id",
+      "type": "STRING",
+      "comment": "Bid row id",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.silver_tender.tender_id"
+     },
+     {
+      "name": "bidder_name",
+      "type": "STRING",
+      "comment": "Bidder",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "is_stryker",
+      "type": "BOOLEAN",
+      "comment": "Stryker's own bid",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "quoted_total_inr",
+      "type": "DOUBLE",
+      "comment": "Quoted total, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "rank_no",
+      "type": "INT",
+      "comment": "Rank after financial opening (1 = L1)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "technically_qualified",
+      "type": "STRING",
+      "comment": "Y / N / PENDING",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bid_opened_on",
+      "type": "DATE",
+      "comment": "Financial opening date",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.silver_item",
+    "name": "silver_item",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "silver",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.silver_item",
+    "domain": "Inventory (JDE)",
+    "comment": "SKU master conformed from F4101.",
+    "primary_key": [
+     "sku"
+    ],
+    "columns": [
+     {
+      "name": "sku",
+      "type": "STRING",
+      "comment": "Stryker SKU (IMLITM)",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "short_item",
+      "type": "BIGINT",
+      "comment": "IMITM",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "description",
+      "type": "STRING",
+      "comment": "IMDSC1 + IMDSC2",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise_code",
+      "type": "STRING",
+      "comment": "IMSRP1",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "product_line",
+      "type": "STRING",
+      "comment": "IMSRP2",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "uom",
+      "type": "STRING",
+      "comment": "Primary UOM",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "lot_controlled",
+      "type": "BOOLEAN",
+      "comment": "Lot controlled",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "list_price_inr",
+      "type": "DOUBLE",
+      "comment": "List price, INR",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.silver_inventory",
+    "name": "silver_inventory",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "silver",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.silver_inventory",
+    "domain": "Inventory (JDE)",
+    "comment": "On-hand per SKU x branch x location x lot from F41021 with trimmed branch, Gregorian dates and available = on hand - hard - soft (approved lots only).",
+    "primary_key": [
+     "sku",
+     "branch",
+     "location",
+     "lot"
+    ],
+    "columns": [
+     {
+      "name": "sku",
+      "type": "STRING",
+      "comment": "SKU",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.silver_item.sku"
+     },
+     {
+      "name": "branch",
+      "type": "STRING",
+      "comment": "Branch/plant code (trimmed LIMCU)",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "branch_name",
+      "type": "STRING",
+      "comment": "Branch/plant name",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "location",
+      "type": "STRING",
+      "comment": "Location",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "lot",
+      "type": "STRING",
+      "comment": "Lot / serial",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "lot_status",
+      "type": "STRING",
+      "comment": "APPROVED or HOLD",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "on_hand",
+      "type": "INT",
+      "comment": "LIPQOH",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "hard_committed",
+      "type": "INT",
+      "comment": "LIHCOM",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "soft_committed",
+      "type": "INT",
+      "comment": "LIPCOM",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "on_po",
+      "type": "INT",
+      "comment": "LIPREQ inbound purchase orders",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "in_transit",
+      "type": "INT",
+      "comment": "LIQTTR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "in_inspection",
+      "type": "INT",
+      "comment": "LIQTIN",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "available",
+      "type": "INT",
+      "comment": "on_hand - hard_committed - soft_committed for approved lots (0 for held lots)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "last_receipt_date",
+      "type": "DATE",
+      "comment": "LILRCJ as a date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "updated_date",
+      "type": "DATE",
+      "comment": "LIUPMJ as a date",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.srv_silver_inventory",
+    "name": "srv_silver_inventory",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_serving",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.srv_silver_inventory",
+    "domain": "Inventory (JDE)",
+    "comment": "Lakebase serving copy of silver_inventory, refreshed by the app from the warehouse - the first read tier. On-hand per SKU x branch x location x lot from F41021 with trimmed branch, Gregorian dates and available = on hand - hard - soft (approved lots only).",
+    "primary_key": [
+     "sku",
+     "branch",
+     "location",
+     "lot"
+    ],
+    "columns": [
+     {
+      "name": "sku",
+      "type": "STRING",
+      "comment": "SKU",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.silver_inventory.sku"
+     },
+     {
+      "name": "branch",
+      "type": "STRING",
+      "comment": "Branch/plant code (trimmed LIMCU)",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "branch_name",
+      "type": "STRING",
+      "comment": "Branch/plant name",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "location",
+      "type": "STRING",
+      "comment": "Location",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "lot",
+      "type": "STRING",
+      "comment": "Lot / serial",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "lot_status",
+      "type": "STRING",
+      "comment": "APPROVED or HOLD",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "on_hand",
+      "type": "INT",
+      "comment": "LIPQOH",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "hard_committed",
+      "type": "INT",
+      "comment": "LIHCOM",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "soft_committed",
+      "type": "INT",
+      "comment": "LIPCOM",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "on_po",
+      "type": "INT",
+      "comment": "LIPREQ inbound purchase orders",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "in_transit",
+      "type": "INT",
+      "comment": "LIQTTR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "in_inspection",
+      "type": "INT",
+      "comment": "LIQTIN",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "available",
+      "type": "INT",
+      "comment": "on_hand - hard_committed - soft_committed for approved lots (0 for held lots)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "last_receipt_date",
+      "type": "DATE",
+      "comment": "LILRCJ as a date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "updated_date",
+      "type": "DATE",
+      "comment": "LIUPMJ as a date",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.silver_sales_order_line",
+    "name": "silver_sales_order_line",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "silver",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.silver_sales_order_line",
+    "domain": "Orders, invoices & shipments (JDE)",
+    "comment": "Tender sales-order lines from F4211: tender id from SDVR01, decoded status, Gregorian dates, line number.",
+    "primary_key": [
+     "order_no",
+     "order_type",
+     "line_id"
+    ],
+    "columns": [
+     {
+      "name": "order_no",
+      "type": "BIGINT",
+      "comment": "SDDOCO",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "order_type",
+      "type": "STRING",
+      "comment": "SDDCTO",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "line_id",
+      "type": "INT",
+      "comment": "SDLNID",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "line_no",
+      "type": "DOUBLE",
+      "comment": "SDLNID / 1000",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "SDVR01",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.silver_tender.tender_id"
+     },
+     {
+      "name": "branch",
+      "type": "STRING",
+      "comment": "Trimmed SDMCU",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sku",
+      "type": "STRING",
+      "comment": "SDLITM",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.silver_item.sku"
+     },
+     {
+      "name": "ordered_qty",
+      "type": "INT",
+      "comment": "SDUORG",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shipped_qty",
+      "type": "INT",
+      "comment": "SDSOQS",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "backordered_qty",
+      "type": "INT",
+      "comment": "SDSOBK",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "cancelled_qty",
+      "type": "INT",
+      "comment": "SDSOCN",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "committed_qty",
+      "type": "INT",
+      "comment": "Open quantity committed in JDE: ordered - shipped - backordered - cancelled while not ship-confirmed",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "unit_price_inr",
+      "type": "DOUBLE",
+      "comment": "SDUPRC",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "extended_inr",
+      "type": "DOUBLE",
+      "comment": "SDAEXP",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "order_date",
+      "type": "DATE",
+      "comment": "SDTRDJ",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "promised_date",
+      "type": "DATE",
+      "comment": "SDPDDJ",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "ship_date",
+      "type": "DATE",
+      "comment": "SDADDJ",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_no",
+      "type": "BIGINT",
+      "comment": "SDDOC (null = not invoiced)",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.silver_invoice.invoice_no"
+     },
+     {
+      "name": "invoice_date",
+      "type": "DATE",
+      "comment": "SDIVD",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "last_status",
+      "type": "STRING",
+      "comment": "SDLTTR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "next_status",
+      "type": "STRING",
+      "comment": "SDNXTR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "status_label",
+      "type": "STRING",
+      "comment": "Decoded JDE status",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shipment_no",
+      "type": "BIGINT",
+      "comment": "SDSHPN (null = none)",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.silver_shipment.shipment_no"
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.silver_invoice",
+    "name": "silver_invoice",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "silver",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.silver_invoice",
+    "domain": "Orders, invoices & shipments (JDE)",
+    "comment": "Tax invoices from F03B11 with Gregorian dates and paid flag.",
+    "primary_key": [
+     "invoice_no"
+    ],
+    "columns": [
+     {
+      "name": "invoice_no",
+      "type": "BIGINT",
+      "comment": "RPDOC",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "order_no",
+      "type": "BIGINT",
+      "comment": "RPSDOC",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "RPVR01",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.silver_tender.tender_id"
+     },
+     {
+      "name": "customer_an8",
+      "type": "BIGINT",
+      "comment": "RPAN8",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_date",
+      "type": "DATE",
+      "comment": "RPDIVJ",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "due_date",
+      "type": "DATE",
+      "comment": "RPDDJ",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "gross_inr",
+      "type": "DOUBLE",
+      "comment": "RPAG",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "open_inr",
+      "type": "DOUBLE",
+      "comment": "RPAAP",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "pay_status",
+      "type": "STRING",
+      "comment": "OPEN or PAID",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.silver_shipment",
+    "name": "silver_shipment",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "silver",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.silver_shipment",
+    "domain": "Orders, invoices & shipments (JDE)",
+    "comment": "Shipments from F4215 with carrier names, decoded status and Gregorian dates.",
+    "primary_key": [
+     "shipment_no"
+    ],
+    "columns": [
+     {
+      "name": "shipment_no",
+      "type": "BIGINT",
+      "comment": "XHSHPN",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "order_no",
+      "type": "BIGINT",
+      "comment": "XHDOCO",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "origin_branch",
+      "type": "STRING",
+      "comment": "Trimmed XHMCU",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "carrier",
+      "type": "STRING",
+      "comment": "Carrier name",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "carrier_integrated",
+      "type": "BOOLEAN",
+      "comment": "True when the carrier posts POD status into JDE (Delhivery and DTDC do not)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "mode",
+      "type": "STRING",
+      "comment": "ROAD or AIR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "awb_no",
+      "type": "STRING",
+      "comment": "AWB / LR number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "status_code",
+      "type": "STRING",
+      "comment": "XHSSTS",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "status",
+      "type": "STRING",
+      "comment": "CREATED, PACKED, IN_TRANSIT, AT_CUSTOMER_GRN_PENDING, DELIVERED",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "ship_date",
+      "type": "DATE",
+      "comment": "XHADDJ",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "promised_delivery_date",
+      "type": "DATE",
+      "comment": "XHPDDJ",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "delivered_date",
+      "type": "DATE",
+      "comment": "XHDLDJ",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "weight_kg",
+      "type": "DOUBLE",
+      "comment": "XHWGTS",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.gold_tender_header",
+    "name": "gold_tender_header",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "gold",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.gold_tender_header",
+    "domain": "Tenders & BOQ",
+    "comment": "Tender header view for the app: value, government class, L1 status, legacy priority and fulfilment / invoice / shipment roll-ups (JDE-based) next to the legacy tracker.",
+    "primary_key": [
+     "tender_id"
+    ],
+    "columns": [
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.silver_tender.tender_id"
+     },
+     {
+      "name": "tender_ref_no",
+      "type": "STRING",
+      "comment": "Portal reference",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "portal",
+      "type": "STRING",
+      "comment": "Procurement channel",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_name",
+      "type": "STRING",
+      "comment": "Buyer",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "govt_class",
+      "type": "STRING",
+      "comment": "Standardised government class",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "is_government",
+      "type": "BOOLEAN",
+      "comment": "Government buyer",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "is_strategic",
+      "type": "BOOLEAN",
+      "comment": "Strategically important",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "strategic_reason",
+      "type": "STRING",
+      "comment": "Why strategic",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_city",
+      "type": "STRING",
+      "comment": "City",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_state",
+      "type": "STRING",
+      "comment": "State",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "region",
+      "type": "STRING",
+      "comment": "Region",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_title",
+      "type": "STRING",
+      "comment": "Title",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise_code",
+      "type": "STRING",
+      "comment": "Primary franchise code",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise",
+      "type": "STRING",
+      "comment": "Primary franchise",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "stage",
+      "type": "STRING",
+      "comment": "Tender stage",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "contract_type",
+      "type": "STRING",
+      "comment": "Contract type",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "publish_date",
+      "type": "DATE",
+      "comment": "Publish date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bid_due_date",
+      "type": "DATE",
+      "comment": "Bid due date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bid_open_date",
+      "type": "DATE",
+      "comment": "Financial opening date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "po_number",
+      "type": "STRING",
+      "comment": "Buyer PO",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "po_date",
+      "type": "DATE",
+      "comment": "PO date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "required_by_date",
+      "type": "DATE",
+      "comment": "Delivery due date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "estimated_value_inr",
+      "type": "DOUBLE",
+      "comment": "Tender value, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "line_count",
+      "type": "INT",
+      "comment": "BOQ lines",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "total_requested_qty",
+      "type": "INT",
+      "comment": "Requested quantity (all lines)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "l1_status",
+      "type": "STRING",
+      "comment": "WON (Stryker L1), LOST, NOT_OPENED or NO_BID",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "stryker_rank",
+      "type": "INT",
+      "comment": "Stryker's rank after financial opening",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "l1_bidder",
+      "type": "STRING",
+      "comment": "L1 bidder",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "l1_value_inr",
+      "type": "DOUBLE",
+      "comment": "L1 quoted total",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "stryker_value_inr",
+      "type": "DOUBLE",
+      "comment": "Stryker quoted total",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "price_gap_pct",
+      "type": "DOUBLE",
+      "comment": "(Stryker - L1) / L1, percent (0 when Stryker is L1)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bidder_count",
+      "type": "INT",
+      "comment": "Bidders in the L1 sheet",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "legacy_priority",
+      "type": "STRING",
+      "comment": "Legacy finalized priority mapped to P1..P4 (Critical=P1, High=P2, Medium=P3, Low=P4)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "legacy_priority_label",
+      "type": "STRING",
+      "comment": "Legacy label as written",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "legacy_finalized_by",
+      "type": "STRING",
+      "comment": "Who finalized the legacy priority",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "legacy_finalized_on",
+      "type": "DATE",
+      "comment": "When",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "fulfilled_qty",
+      "type": "INT",
+      "comment": "Shipped quantity per JDE (all lines)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "pending_qty",
+      "type": "INT",
+      "comment": "Requested - shipped for awarded / in-fulfilment tenders",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "fulfilment_pct",
+      "type": "DOUBLE",
+      "comment": "Shipped / requested, percent",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shortage_lines",
+      "type": "INT",
+      "comment": "Lines whose uncommitted pending quantity exceeds the planned branch's available stock",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "short_qty",
+      "type": "INT",
+      "comment": "Sum of line shortages",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoiced_inr",
+      "type": "DOUBLE",
+      "comment": "Invoiced value, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "uninvoiced_shipped_lines",
+      "type": "INT",
+      "comment": "Order lines ship-confirmed but not invoiced",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "open_shipments",
+      "type": "INT",
+      "comment": "Shipments not yet delivered",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tracker_supply_pct",
+      "type": "DOUBLE",
+      "comment": "Legacy tracker supply percent",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tracker_drift_pts",
+      "type": "DOUBLE",
+      "comment": "Tracker percent - JDE percent (points)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sales_owner",
+      "type": "STRING",
+      "comment": "Key account manager",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_ops_owner",
+      "type": "STRING",
+      "comment": "Tender Ops owner",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "remarks",
+      "type": "STRING",
+      "comment": "Remarks",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header",
+    "name": "srv_gold_tender_header",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_serving",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.srv_gold_tender_header",
+    "domain": "Tenders & BOQ",
+    "comment": "Lakebase serving copy of gold_tender_header, refreshed by the app from the warehouse - the first read tier. Tender header view for the app: value, government class, L1 status, legacy priority and fulfilment / invoice / shipment roll-ups (JDE-based) next to the legacy tracker.",
+    "primary_key": [
+     "tender_id"
+    ],
+    "columns": [
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.gold_tender_header.tender_id"
+     },
+     {
+      "name": "tender_ref_no",
+      "type": "STRING",
+      "comment": "Portal reference",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "portal",
+      "type": "STRING",
+      "comment": "Procurement channel",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_name",
+      "type": "STRING",
+      "comment": "Buyer",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "govt_class",
+      "type": "STRING",
+      "comment": "Standardised government class",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "is_government",
+      "type": "BOOLEAN",
+      "comment": "Government buyer",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "is_strategic",
+      "type": "BOOLEAN",
+      "comment": "Strategically important",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "strategic_reason",
+      "type": "STRING",
+      "comment": "Why strategic",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_city",
+      "type": "STRING",
+      "comment": "City",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "buyer_state",
+      "type": "STRING",
+      "comment": "State",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "region",
+      "type": "STRING",
+      "comment": "Region",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_title",
+      "type": "STRING",
+      "comment": "Title",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise_code",
+      "type": "STRING",
+      "comment": "Primary franchise code",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise",
+      "type": "STRING",
+      "comment": "Primary franchise",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "stage",
+      "type": "STRING",
+      "comment": "Tender stage",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "contract_type",
+      "type": "STRING",
+      "comment": "Contract type",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "publish_date",
+      "type": "DATE",
+      "comment": "Publish date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bid_due_date",
+      "type": "DATE",
+      "comment": "Bid due date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bid_open_date",
+      "type": "DATE",
+      "comment": "Financial opening date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "po_number",
+      "type": "STRING",
+      "comment": "Buyer PO",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "po_date",
+      "type": "DATE",
+      "comment": "PO date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "required_by_date",
+      "type": "DATE",
+      "comment": "Delivery due date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "estimated_value_inr",
+      "type": "DOUBLE",
+      "comment": "Tender value, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "line_count",
+      "type": "INT",
+      "comment": "BOQ lines",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "total_requested_qty",
+      "type": "INT",
+      "comment": "Requested quantity (all lines)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "l1_status",
+      "type": "STRING",
+      "comment": "WON (Stryker L1), LOST, NOT_OPENED or NO_BID",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "stryker_rank",
+      "type": "INT",
+      "comment": "Stryker's rank after financial opening",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "l1_bidder",
+      "type": "STRING",
+      "comment": "L1 bidder",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "l1_value_inr",
+      "type": "DOUBLE",
+      "comment": "L1 quoted total",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "stryker_value_inr",
+      "type": "DOUBLE",
+      "comment": "Stryker quoted total",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "price_gap_pct",
+      "type": "DOUBLE",
+      "comment": "(Stryker - L1) / L1, percent (0 when Stryker is L1)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bidder_count",
+      "type": "INT",
+      "comment": "Bidders in the L1 sheet",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "legacy_priority",
+      "type": "STRING",
+      "comment": "Legacy finalized priority mapped to P1..P4 (Critical=P1, High=P2, Medium=P3, Low=P4)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "legacy_priority_label",
+      "type": "STRING",
+      "comment": "Legacy label as written",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "legacy_finalized_by",
+      "type": "STRING",
+      "comment": "Who finalized the legacy priority",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "legacy_finalized_on",
+      "type": "DATE",
+      "comment": "When",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "fulfilled_qty",
+      "type": "INT",
+      "comment": "Shipped quantity per JDE (all lines)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "pending_qty",
+      "type": "INT",
+      "comment": "Requested - shipped for awarded / in-fulfilment tenders",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "fulfilment_pct",
+      "type": "DOUBLE",
+      "comment": "Shipped / requested, percent",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shortage_lines",
+      "type": "INT",
+      "comment": "Lines whose uncommitted pending quantity exceeds the planned branch's available stock",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "short_qty",
+      "type": "INT",
+      "comment": "Sum of line shortages",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoiced_inr",
+      "type": "DOUBLE",
+      "comment": "Invoiced value, INR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "uninvoiced_shipped_lines",
+      "type": "INT",
+      "comment": "Order lines ship-confirmed but not invoiced",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "open_shipments",
+      "type": "INT",
+      "comment": "Shipments not yet delivered",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tracker_supply_pct",
+      "type": "DOUBLE",
+      "comment": "Legacy tracker supply percent",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tracker_drift_pts",
+      "type": "DOUBLE",
+      "comment": "Tracker percent - JDE percent (points)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sales_owner",
+      "type": "STRING",
+      "comment": "Key account manager",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_ops_owner",
+      "type": "STRING",
+      "comment": "Tender Ops owner",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "remarks",
+      "type": "STRING",
+      "comment": "Remarks",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.gold_tender_sku_position",
+    "name": "gold_tender_sku_position",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "gold",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.gold_tender_sku_position",
+    "domain": "Fulfilment & manual updates",
+    "comment": "Tender x SKU position: requested vs fulfilled (shipped) vs pending, JDE commitments, on-hand availability at the planned branch and across the network, shortage, SO / invoice / shipment references.",
+    "primary_key": [
+     "position_id"
+    ],
+    "columns": [
+     {
+      "name": "position_id",
+      "type": "STRING",
+      "comment": "tender_id:line_no",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.gold_tender_header.tender_id"
+     },
+     {
+      "name": "line_no",
+      "type": "INT",
+      "comment": "BOQ line",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sku",
+      "type": "STRING",
+      "comment": "SKU",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.silver_item.sku"
+     },
+     {
+      "name": "sku_description",
+      "type": "STRING",
+      "comment": "SKU description",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise_code",
+      "type": "STRING",
+      "comment": "Franchise",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "stage",
+      "type": "STRING",
+      "comment": "Tender stage",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "requested_qty",
+      "type": "INT",
+      "comment": "Requested",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "ordered_qty",
+      "type": "INT",
+      "comment": "On sales orders (JDE)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "fulfilled_qty",
+      "type": "INT",
+      "comment": "Shipped (JDE)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "backordered_qty",
+      "type": "INT",
+      "comment": "Backordered (JDE)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "committed_qty",
+      "type": "INT",
+      "comment": "Open quantity committed to this line in JDE",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "pending_qty",
+      "type": "INT",
+      "comment": "Requested - fulfilled for awarded / in-fulfilment tenders (0 otherwise)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "uncovered_qty",
+      "type": "INT",
+      "comment": "Pending - committed: demand still needing stock",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "unit_price_inr",
+      "type": "DOUBLE",
+      "comment": "Quoted unit price",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "line_value_inr",
+      "type": "DOUBLE",
+      "comment": "Line value",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "required_by_date",
+      "type": "DATE",
+      "comment": "Required by",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "planned_branch",
+      "type": "STRING",
+      "comment": "Planned branch",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "plan_status",
+      "type": "STRING",
+      "comment": "Planner status",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "import_eta",
+      "type": "DATE",
+      "comment": "Import ETA",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "available_at_branch",
+      "type": "INT",
+      "comment": "Available (free) stock at the planned branch",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "available_network",
+      "type": "INT",
+      "comment": "Available stock across every branch",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shortage_qty",
+      "type": "INT",
+      "comment": "max(0, uncovered - available at the planned branch), ignoring competing tenders",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "best_alt_branch",
+      "type": "STRING",
+      "comment": "Other branch with the most available stock",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "best_alt_available",
+      "type": "INT",
+      "comment": "Its available stock",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "so_refs",
+      "type": "STRING",
+      "comment": "Sales-order line references (order-type-line)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_refs",
+      "type": "STRING",
+      "comment": "Invoice numbers",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shipment_refs",
+      "type": "STRING",
+      "comment": "Shipment numbers",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shipment_status",
+      "type": "STRING",
+      "comment": "Least advanced shipment status of the line",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "position_status",
+      "type": "STRING",
+      "comment": "PIPELINE, OPEN, PARTIAL, FULFILLED, CLOSED_LOST, CANCELLED",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_sku_position",
+    "name": "srv_gold_tender_sku_position",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_serving",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.srv_gold_tender_sku_position",
+    "domain": "Fulfilment & manual updates",
+    "comment": "Lakebase serving copy of gold_tender_sku_position, refreshed by the app from the warehouse - the first read tier. Tender x SKU position: requested vs fulfilled (shipped) vs pending, JDE commitments, on-hand availability at the planned branch and across the network, shortage, SO / invoice / shipment references.",
+    "primary_key": [
+     "position_id"
+    ],
+    "columns": [
+     {
+      "name": "position_id",
+      "type": "STRING",
+      "comment": "tender_id:line_no",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.gold_tender_sku_position.position_id"
+     },
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "line_no",
+      "type": "INT",
+      "comment": "BOQ line",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sku",
+      "type": "STRING",
+      "comment": "SKU",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sku_description",
+      "type": "STRING",
+      "comment": "SKU description",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise_code",
+      "type": "STRING",
+      "comment": "Franchise",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "stage",
+      "type": "STRING",
+      "comment": "Tender stage",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "requested_qty",
+      "type": "INT",
+      "comment": "Requested",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "ordered_qty",
+      "type": "INT",
+      "comment": "On sales orders (JDE)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "fulfilled_qty",
+      "type": "INT",
+      "comment": "Shipped (JDE)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "backordered_qty",
+      "type": "INT",
+      "comment": "Backordered (JDE)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "committed_qty",
+      "type": "INT",
+      "comment": "Open quantity committed to this line in JDE",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "pending_qty",
+      "type": "INT",
+      "comment": "Requested - fulfilled for awarded / in-fulfilment tenders (0 otherwise)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "uncovered_qty",
+      "type": "INT",
+      "comment": "Pending - committed: demand still needing stock",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "unit_price_inr",
+      "type": "DOUBLE",
+      "comment": "Quoted unit price",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "line_value_inr",
+      "type": "DOUBLE",
+      "comment": "Line value",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "required_by_date",
+      "type": "DATE",
+      "comment": "Required by",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "planned_branch",
+      "type": "STRING",
+      "comment": "Planned branch",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "plan_status",
+      "type": "STRING",
+      "comment": "Planner status",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "import_eta",
+      "type": "DATE",
+      "comment": "Import ETA",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "available_at_branch",
+      "type": "INT",
+      "comment": "Available (free) stock at the planned branch",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "available_network",
+      "type": "INT",
+      "comment": "Available stock across every branch",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shortage_qty",
+      "type": "INT",
+      "comment": "max(0, uncovered - available at the planned branch), ignoring competing tenders",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "best_alt_branch",
+      "type": "STRING",
+      "comment": "Other branch with the most available stock",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "best_alt_available",
+      "type": "INT",
+      "comment": "Its available stock",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "so_refs",
+      "type": "STRING",
+      "comment": "Sales-order line references (order-type-line)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_refs",
+      "type": "STRING",
+      "comment": "Invoice numbers",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shipment_refs",
+      "type": "STRING",
+      "comment": "Shipment numbers",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shipment_status",
+      "type": "STRING",
+      "comment": "Least advanced shipment status of the line",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "position_status",
+      "type": "STRING",
+      "comment": "PIPELINE, OPEN, PARTIAL, FULFILLED, CLOSED_LOST, CANCELLED",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.gold_sku_branch_inventory",
+    "name": "gold_sku_branch_inventory",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "gold",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.gold_sku_branch_inventory",
+    "domain": "Inventory (JDE)",
+    "comment": "SKU x branch inventory position: on hand, hard / soft committed, available, held, inbound, tender demand still uncovered, pipeline demand, quantity planned for lost tenders, net position and cover status.",
+    "primary_key": [
+     "sku",
+     "branch"
+    ],
+    "columns": [
+     {
+      "name": "sku",
+      "type": "STRING",
+      "comment": "SKU",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.silver_item.sku"
+     },
+     {
+      "name": "sku_description",
+      "type": "STRING",
+      "comment": "Description",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise_code",
+      "type": "STRING",
+      "comment": "Franchise",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "branch",
+      "type": "STRING",
+      "comment": "Branch code",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "branch_name",
+      "type": "STRING",
+      "comment": "Branch name",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "on_hand",
+      "type": "INT",
+      "comment": "On hand (all lots)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "hard_committed",
+      "type": "INT",
+      "comment": "Hard committed",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "soft_committed",
+      "type": "INT",
+      "comment": "Soft committed",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "available",
+      "type": "INT",
+      "comment": "Available (approved lots)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "held_qty",
+      "type": "INT",
+      "comment": "On quality hold",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "on_po",
+      "type": "INT",
+      "comment": "Inbound purchase orders",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "lot_count",
+      "type": "INT",
+      "comment": "Lots / serials",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_uncovered_demand",
+      "type": "INT",
+      "comment": "Uncovered pending demand of awarded / in-fulfilment tenders planned here",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "pipeline_demand",
+      "type": "INT",
+      "comment": "Requested quantity of open bids (pre-award) planned here",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "lost_tender_planned_qty",
+      "type": "INT",
+      "comment": "Quantity planned / reserved for tenders that were lost (to release)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "net_position",
+      "type": "INT",
+      "comment": "available - tender_uncovered_demand",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "cover_status",
+      "type": "STRING",
+      "comment": "SHORT, TIGHT, OK or EXCESS",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.srv_gold_sku_branch_inventory",
+    "name": "srv_gold_sku_branch_inventory",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_serving",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.srv_gold_sku_branch_inventory",
+    "domain": "Inventory (JDE)",
+    "comment": "Lakebase serving copy of gold_sku_branch_inventory, refreshed by the app from the warehouse - the first read tier. SKU x branch inventory position: on hand, hard / soft committed, available, held, inbound, tender demand still uncovered, pipeline demand, quantity planned for lost tenders, net position and cover status.",
+    "primary_key": [
+     "sku",
+     "branch"
+    ],
+    "columns": [
+     {
+      "name": "sku",
+      "type": "STRING",
+      "comment": "SKU",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.gold_sku_branch_inventory.sku"
+     },
+     {
+      "name": "sku_description",
+      "type": "STRING",
+      "comment": "Description",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "franchise_code",
+      "type": "STRING",
+      "comment": "Franchise",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "branch",
+      "type": "STRING",
+      "comment": "Branch code",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "branch_name",
+      "type": "STRING",
+      "comment": "Branch name",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "on_hand",
+      "type": "INT",
+      "comment": "On hand (all lots)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "hard_committed",
+      "type": "INT",
+      "comment": "Hard committed",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "soft_committed",
+      "type": "INT",
+      "comment": "Soft committed",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "available",
+      "type": "INT",
+      "comment": "Available (approved lots)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "held_qty",
+      "type": "INT",
+      "comment": "On quality hold",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "on_po",
+      "type": "INT",
+      "comment": "Inbound purchase orders",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "lot_count",
+      "type": "INT",
+      "comment": "Lots / serials",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_uncovered_demand",
+      "type": "INT",
+      "comment": "Uncovered pending demand of awarded / in-fulfilment tenders planned here",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "pipeline_demand",
+      "type": "INT",
+      "comment": "Requested quantity of open bids (pre-award) planned here",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "lost_tender_planned_qty",
+      "type": "INT",
+      "comment": "Quantity planned / reserved for tenders that were lost (to release)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "net_position",
+      "type": "INT",
+      "comment": "available - tender_uncovered_demand",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "cover_status",
+      "type": "STRING",
+      "comment": "SHORT, TIGHT, OK or EXCESS",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.gold_order_trace",
+    "name": "gold_order_trace",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "gold",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.gold_order_trace",
+    "domain": "Orders, invoices & shipments (JDE)",
+    "comment": "Order-to-delivery trace per tender sales-order line: SO line, invoice and shipment joined, with the trace status.",
+    "primary_key": [
+     "trace_id"
+    ],
+    "columns": [
+     {
+      "name": "trace_id",
+      "type": "STRING",
+      "comment": "order_no-order_type-line_id",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.gold_tender_header.tender_id"
+     },
+     {
+      "name": "order_no",
+      "type": "BIGINT",
+      "comment": "Sales order",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "order_type",
+      "type": "STRING",
+      "comment": "Order type",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "line_id",
+      "type": "INT",
+      "comment": "SDLNID",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "line_no",
+      "type": "DOUBLE",
+      "comment": "Line number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sku",
+      "type": "STRING",
+      "comment": "SKU",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sku_description",
+      "type": "STRING",
+      "comment": "Description",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "branch",
+      "type": "STRING",
+      "comment": "Shipping branch",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "ordered_qty",
+      "type": "INT",
+      "comment": "Ordered",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shipped_qty",
+      "type": "INT",
+      "comment": "Shipped",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "backordered_qty",
+      "type": "INT",
+      "comment": "Backordered",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "committed_qty",
+      "type": "INT",
+      "comment": "Committed",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "extended_inr",
+      "type": "DOUBLE",
+      "comment": "Extended price",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "order_date",
+      "type": "DATE",
+      "comment": "Order date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "promised_date",
+      "type": "DATE",
+      "comment": "Promised",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "ship_date",
+      "type": "DATE",
+      "comment": "Shipped on",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_no",
+      "type": "BIGINT",
+      "comment": "Invoice",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_date",
+      "type": "DATE",
+      "comment": "Invoice date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_gross_inr",
+      "type": "DOUBLE",
+      "comment": "Invoice gross (whole invoice)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_open_inr",
+      "type": "DOUBLE",
+      "comment": "Invoice open amount",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_pay_status",
+      "type": "STRING",
+      "comment": "OPEN or PAID",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shipment_no",
+      "type": "BIGINT",
+      "comment": "Shipment",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.silver_shipment.shipment_no"
+     },
+     {
+      "name": "carrier",
+      "type": "STRING",
+      "comment": "Carrier",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "carrier_integrated",
+      "type": "BOOLEAN",
+      "comment": "Carrier posts POD into JDE",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "awb_no",
+      "type": "STRING",
+      "comment": "AWB / LR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shipment_status",
+      "type": "STRING",
+      "comment": "Shipment status",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "promised_delivery_date",
+      "type": "DATE",
+      "comment": "Promised delivery",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "delivered_date",
+      "type": "DATE",
+      "comment": "Delivered (POD)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "jde_status",
+      "type": "STRING",
+      "comment": "Decoded JDE status",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "trace_status",
+      "type": "STRING",
+      "comment": "RESERVATION_OPEN, BACKORDERED, AWAITING_PICK, AWAITING_SHIPMENT, SHIPPED_NOT_INVOICED, INVOICED_IN_TRANSIT, DELIVERED, CLOSED",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.srv_gold_order_trace",
+    "name": "srv_gold_order_trace",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_serving",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.srv_gold_order_trace",
+    "domain": "Orders, invoices & shipments (JDE)",
+    "comment": "Lakebase serving copy of gold_order_trace, refreshed by the app from the warehouse - the first read tier. Order-to-delivery trace per tender sales-order line: SO line, invoice and shipment joined, with the trace status.",
+    "primary_key": [
+     "trace_id"
+    ],
+    "columns": [
+     {
+      "name": "trace_id",
+      "type": "STRING",
+      "comment": "order_no-order_type-line_id",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.gold_order_trace.trace_id"
+     },
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "order_no",
+      "type": "BIGINT",
+      "comment": "Sales order",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "order_type",
+      "type": "STRING",
+      "comment": "Order type",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "line_id",
+      "type": "INT",
+      "comment": "SDLNID",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "line_no",
+      "type": "DOUBLE",
+      "comment": "Line number",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sku",
+      "type": "STRING",
+      "comment": "SKU",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sku_description",
+      "type": "STRING",
+      "comment": "Description",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "branch",
+      "type": "STRING",
+      "comment": "Shipping branch",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "ordered_qty",
+      "type": "INT",
+      "comment": "Ordered",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shipped_qty",
+      "type": "INT",
+      "comment": "Shipped",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "backordered_qty",
+      "type": "INT",
+      "comment": "Backordered",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "committed_qty",
+      "type": "INT",
+      "comment": "Committed",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "extended_inr",
+      "type": "DOUBLE",
+      "comment": "Extended price",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "order_date",
+      "type": "DATE",
+      "comment": "Order date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "promised_date",
+      "type": "DATE",
+      "comment": "Promised",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "ship_date",
+      "type": "DATE",
+      "comment": "Shipped on",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_no",
+      "type": "BIGINT",
+      "comment": "Invoice",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_date",
+      "type": "DATE",
+      "comment": "Invoice date",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_gross_inr",
+      "type": "DOUBLE",
+      "comment": "Invoice gross (whole invoice)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_open_inr",
+      "type": "DOUBLE",
+      "comment": "Invoice open amount",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "invoice_pay_status",
+      "type": "STRING",
+      "comment": "OPEN or PAID",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shipment_no",
+      "type": "BIGINT",
+      "comment": "Shipment",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "carrier",
+      "type": "STRING",
+      "comment": "Carrier",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "carrier_integrated",
+      "type": "BOOLEAN",
+      "comment": "Carrier posts POD into JDE",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "awb_no",
+      "type": "STRING",
+      "comment": "AWB / LR",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "shipment_status",
+      "type": "STRING",
+      "comment": "Shipment status",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "promised_delivery_date",
+      "type": "DATE",
+      "comment": "Promised delivery",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "delivered_date",
+      "type": "DATE",
+      "comment": "Delivered (POD)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "jde_status",
+      "type": "STRING",
+      "comment": "Decoded JDE status",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "trace_status",
+      "type": "STRING",
+      "comment": "RESERVATION_OPEN, BACKORDERED, AWAITING_PICK, AWAITING_SHIPMENT, SHIPPED_NOT_INVOICED, INVOICED_IN_TRANSIT, DELIVERED, CLOSED",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "stryker_uc06_tender_planning.gold_tender_bids",
+    "name": "gold_tender_bids",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "gold",
+    "store": "uc",
+    "full_name": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning.gold_tender_bids",
+    "domain": "Bids (L1)",
+    "comment": "Bid board per tender: every bidder with rank, quoted total and the gap to L1.",
+    "primary_key": [
+     "bid_id"
+    ],
+    "columns": [
+     {
+      "name": "bid_id",
+      "type": "STRING",
+      "comment": "Bid row id",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": false,
+      "fk": "stryker_uc06_tender_planning.gold_tender_header.tender_id"
+     },
+     {
+      "name": "bidder_name",
+      "type": "STRING",
+      "comment": "Bidder",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "is_stryker",
+      "type": "BOOLEAN",
+      "comment": "Stryker's bid",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "quoted_total_inr",
+      "type": "DOUBLE",
+      "comment": "Quoted total",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "rank_no",
+      "type": "INT",
+      "comment": "Rank (1 = L1)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "technically_qualified",
+      "type": "STRING",
+      "comment": "Technical outcome",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bid_opened_on",
+      "type": "DATE",
+      "comment": "Opened on",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "gap_to_l1_pct",
+      "type": "DOUBLE",
+      "comment": "Gap to the L1 bid, percent",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_bids",
+    "name": "srv_gold_tender_bids",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_serving",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.srv_gold_tender_bids",
+    "domain": "Bids (L1)",
+    "comment": "Lakebase serving copy of gold_tender_bids, refreshed by the app from the warehouse - the first read tier. Bid board per tender: every bidder with rank, quoted total and the gap to L1.",
+    "primary_key": [
+     "bid_id"
+    ],
+    "columns": [
+     {
+      "name": "bid_id",
+      "type": "STRING",
+      "comment": "Bid row id",
+      "pk": true,
+      "fk": "stryker_uc06_tender_planning.gold_tender_bids.bid_id"
+     },
+     {
+      "name": "tender_id",
+      "type": "STRING",
+      "comment": "Tender id",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bidder_name",
+      "type": "STRING",
+      "comment": "Bidder",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "is_stryker",
+      "type": "BOOLEAN",
+      "comment": "Stryker's bid",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "quoted_total_inr",
+      "type": "DOUBLE",
+      "comment": "Quoted total",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "rank_no",
+      "type": "INT",
+      "comment": "Rank (1 = L1)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "technically_qualified",
+      "type": "STRING",
+      "comment": "Technical outcome",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "bid_opened_on",
+      "type": "DATE",
+      "comment": "Opened on",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "gap_to_l1_pct",
+      "type": "DOUBLE",
+      "comment": "Gap to the L1 bid, percent",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.app_user_role",
+    "name": "app_user_role",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_app",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.app_user_role",
+    "domain": "Governance & audit",
+    "comment": "In-app role grants (ADMIN, PLANNING, TENDER_OPS, SALES, BUSINESS_HEAD); revoked rows keep who/when/why.",
+    "primary_key": [
+     "email",
+     "role"
+    ],
+    "columns": [
+     {
+      "name": "email",
+      "type": "TEXT",
+      "comment": "Grantee email (lower case)",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "role",
+      "type": "TEXT",
+      "comment": "Granted role",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "granted_by",
+      "type": "TEXT",
+      "comment": "Admin who granted",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "granted_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "reason",
+      "type": "TEXT",
+      "comment": "Why",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "revoked_by",
+      "type": "TEXT",
+      "comment": "Admin who revoked",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "revoked_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When revoked",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "revoke_reason",
+      "type": "TEXT",
+      "comment": "Why revoked",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.role_audit",
+    "name": "role_audit",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_app",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.role_audit",
+    "domain": "Governance & audit",
+    "comment": "Append-only audit of every role grant and revoke.",
+    "primary_key": [
+     "audit_id"
+    ],
+    "columns": [
+     {
+      "name": "audit_id",
+      "type": "BIGINT",
+      "comment": "Audit id",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "actor",
+      "type": "TEXT",
+      "comment": "Admin",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "action",
+      "type": "TEXT",
+      "comment": "GRANT or REVOKE",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "email",
+      "type": "TEXT",
+      "comment": "Grantee",
+      "pk": false,
+      "fk": "lakebase:stryker_uc06_tender_planning.app_user_role.email"
+     },
+     {
+      "name": "role",
+      "type": "TEXT",
+      "comment": "Role",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "reason",
+      "type": "TEXT",
+      "comment": "Reason",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.sla_policy",
+    "name": "sla_policy",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_app",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.sla_policy",
+    "domain": "SLA & notifications",
+    "comment": "Reminder and escalation thresholds (hours) per priority and for manual-update approvals; admin-editable.",
+    "primary_key": [
+     "policy_key"
+    ],
+    "columns": [
+     {
+      "name": "policy_key",
+      "type": "TEXT",
+      "comment": "PRIORITY_P1..P4 or MANUAL_UPDATE",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "label",
+      "type": "TEXT",
+      "comment": "Label",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "reminder_after_hours",
+      "type": "NUMERIC",
+      "comment": "Reminder threshold",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "escalate_after_hours",
+      "type": "NUMERIC",
+      "comment": "Escalation threshold",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "escalate_to_role",
+      "type": "TEXT",
+      "comment": "Role escalations go to",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "updated_by",
+      "type": "TEXT",
+      "comment": "Last editor",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "updated_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "Last edit",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.priority_review",
+    "name": "priority_review",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_app",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.priority_review",
+    "domain": "Priority & decisions",
+    "comment": "Current priority decision per tender: engine recommendation (score + factors), Business Head confirmation or override with reason, SLA reminder / escalation state.",
+    "primary_key": [
+     "tender_id"
+    ],
+    "columns": [
+     {
+      "name": "tender_id",
+      "type": "TEXT",
+      "comment": "Tender",
+      "pk": true,
+      "fk": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header.tender_id"
+     },
+     {
+      "name": "cycle",
+      "type": "INT",
+      "comment": "Review cycle (bumps when the recommendation changes)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "status",
+      "type": "TEXT",
+      "comment": "PENDING_REVIEW, CONFIRMED, OVERRIDDEN, AUTO_CLOSED",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "recommended_priority",
+      "type": "TEXT",
+      "comment": "Engine recommendation",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "score",
+      "type": "NUMERIC",
+      "comment": "Score 0..100",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "factors",
+      "type": "JSONB",
+      "comment": "Explainable factors",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "rules",
+      "type": "JSONB",
+      "comment": "Rules applied",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "engine_version",
+      "type": "TEXT",
+      "comment": "Engine version",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "recommended_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When recommended",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "final_priority",
+      "type": "TEXT",
+      "comment": "Confirmed / overridden priority",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "decided_by",
+      "type": "TEXT",
+      "comment": "Business Head",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "decided_role",
+      "type": "TEXT",
+      "comment": "Role of the decider",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "decided_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When decided",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "decision_reason",
+      "type": "TEXT",
+      "comment": "Override reason (>= 10 chars) or comment",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "requested_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When the review was requested (SLA clock)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "reminder_count",
+      "type": "INT",
+      "comment": "Reminders sent this cycle",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "last_reminder_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "Last reminder",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "escalated_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When escalated",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "version",
+      "type": "INT",
+      "comment": "Optimistic lock",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "updated_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "Last change",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.priority_recommendation",
+    "name": "priority_recommendation",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_app",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.priority_recommendation",
+    "domain": "Priority & decisions",
+    "comment": "Every recommendation the engine produced (one per tender and cycle) \u2014 the recommendation history.",
+    "primary_key": [
+     "rec_id"
+    ],
+    "columns": [
+     {
+      "name": "rec_id",
+      "type": "BIGINT",
+      "comment": "Id",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "TEXT",
+      "comment": "Tender",
+      "pk": false,
+      "fk": "lakebase:stryker_uc06_tender_planning.priority_review.tender_id"
+     },
+     {
+      "name": "cycle",
+      "type": "INT",
+      "comment": "Cycle",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "recommended_priority",
+      "type": "TEXT",
+      "comment": "Priority",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "score",
+      "type": "NUMERIC",
+      "comment": "Score",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "factors",
+      "type": "JSONB",
+      "comment": "Factors",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "rules",
+      "type": "JSONB",
+      "comment": "Rules",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "engine_version",
+      "type": "TEXT",
+      "comment": "Engine",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "computed_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "trigger",
+      "type": "TEXT",
+      "comment": "SEED or RECOMPUTE",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.manual_update",
+    "name": "manual_update",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_app",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.manual_update",
+    "domain": "Fulfilment & manual updates",
+    "comment": "Controlled manual updates (maker-checker) for fields whose integration is unavailable; approved rows overlay the JDE value.",
+    "primary_key": [
+     "request_id"
+    ],
+    "columns": [
+     {
+      "name": "request_id",
+      "type": "TEXT",
+      "comment": "MU-nnnn",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "entity_type",
+      "type": "TEXT",
+      "comment": "POSITION, SHIPMENT, ORDER_LINE",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "entity_key",
+      "type": "TEXT",
+      "comment": "Position id, shipment number or trace id",
+      "pk": false,
+      "fk": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_sku_position.position_id"
+     },
+     {
+      "name": "tender_id",
+      "type": "TEXT",
+      "comment": "Tender",
+      "pk": false,
+      "fk": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header.tender_id"
+     },
+     {
+      "name": "field",
+      "type": "TEXT",
+      "comment": "Field",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "current_value",
+      "type": "TEXT",
+      "comment": "System value at request time",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "new_value",
+      "type": "TEXT",
+      "comment": "Requested value",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "reason",
+      "type": "TEXT",
+      "comment": "Maker's reason",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "evidence_ref",
+      "type": "TEXT",
+      "comment": "Evidence reference",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "status",
+      "type": "TEXT",
+      "comment": "PENDING, APPROVED, REJECTED, WITHDRAWN",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "requested_by",
+      "type": "TEXT",
+      "comment": "Maker",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "requested_role",
+      "type": "TEXT",
+      "comment": "Maker role",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "requested_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When requested",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "reviewed_by",
+      "type": "TEXT",
+      "comment": "Checker (never the maker)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "reviewed_role",
+      "type": "TEXT",
+      "comment": "Checker role",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "reviewed_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When reviewed",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "review_comment",
+      "type": "TEXT",
+      "comment": "Checker comment",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "reminder_count",
+      "type": "INT",
+      "comment": "Reminders",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "last_reminder_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "Last reminder",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "escalated_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "Escalated",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "version",
+      "type": "INT",
+      "comment": "Optimistic lock",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.change_history",
+    "name": "change_history",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_app",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.change_history",
+    "domain": "Governance & audit",
+    "comment": "Append-only change history: who, when, old -> new, reason, for every decision, manual update, reminder, escalation and note.",
+    "primary_key": [
+     "history_id"
+    ],
+    "columns": [
+     {
+      "name": "history_id",
+      "type": "BIGINT",
+      "comment": "Id",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "actor",
+      "type": "TEXT",
+      "comment": "Who",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "actor_role",
+      "type": "TEXT",
+      "comment": "Role acted in",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "action",
+      "type": "TEXT",
+      "comment": "What happened",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "entity_type",
+      "type": "TEXT",
+      "comment": "Entity type",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "entity_key",
+      "type": "TEXT",
+      "comment": "Entity key",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "TEXT",
+      "comment": "Tender",
+      "pk": false,
+      "fk": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header.tender_id"
+     },
+     {
+      "name": "field",
+      "type": "TEXT",
+      "comment": "Field",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "old_value",
+      "type": "TEXT",
+      "comment": "Old",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "new_value",
+      "type": "TEXT",
+      "comment": "New",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "reason",
+      "type": "TEXT",
+      "comment": "Reason",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "source",
+      "type": "TEXT",
+      "comment": "APP, RULE, SEED, SYSTEM",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.notification_outbox",
+    "name": "notification_outbox",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_app",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.notification_outbox",
+    "domain": "SLA & notifications",
+    "comment": "Notification outbox: review requests, reminders, escalations and decisions per channel (email / Teams); SIMULATED when the adapter is not configured.",
+    "primary_key": [
+     "message_id"
+    ],
+    "columns": [
+     {
+      "name": "message_id",
+      "type": "BIGINT",
+      "comment": "Id",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "kind",
+      "type": "TEXT",
+      "comment": "Kind",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "channel",
+      "type": "TEXT",
+      "comment": "EMAIL or TEAMS",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "recipients",
+      "type": "TEXT",
+      "comment": "Resolved recipients",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "recipient_role",
+      "type": "TEXT",
+      "comment": "Target role",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "subject",
+      "type": "TEXT",
+      "comment": "Subject",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "body",
+      "type": "TEXT",
+      "comment": "Body",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "TEXT",
+      "comment": "Tender",
+      "pk": false,
+      "fk": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header.tender_id"
+     },
+     {
+      "name": "entity_type",
+      "type": "TEXT",
+      "comment": "Entity",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "entity_key",
+      "type": "TEXT",
+      "comment": "Key",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "dedupe_key",
+      "type": "TEXT",
+      "comment": "Idempotency key (one reminder per cycle)",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "status",
+      "type": "TEXT",
+      "comment": "PENDING, SENT, SIMULATED, FAILED",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "adapter_note",
+      "type": "TEXT",
+      "comment": "Adapter result",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "attempts",
+      "type": "INT",
+      "comment": "Attempts",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "sent_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "Dispatched at",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.tender_note",
+    "name": "tender_note",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_app",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.tender_note",
+    "domain": "Tenders & BOQ",
+    "comment": "Cross-functional notes on a tender (Sales, Tender Ops, Planning, Business Head).",
+    "primary_key": [
+     "note_id"
+    ],
+    "columns": [
+     {
+      "name": "note_id",
+      "type": "BIGINT",
+      "comment": "Id",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "tender_id",
+      "type": "TEXT",
+      "comment": "Tender",
+      "pk": false,
+      "fk": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header.tender_id"
+     },
+     {
+      "name": "author",
+      "type": "TEXT",
+      "comment": "Author",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "author_role",
+      "type": "TEXT",
+      "comment": "Role",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "body",
+      "type": "TEXT",
+      "comment": "Text",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "When",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   },
+   {
+    "id": "lakebase:stryker_uc06_tender_planning.serving_refresh",
+    "name": "serving_refresh",
+    "schema": "stryker_uc06_tender_planning",
+    "layer": "lakebase_app",
+    "store": "lakebase",
+    "full_name": "stryker_uc06_tender_planning.serving_refresh",
+    "domain": "Governance & audit",
+    "comment": "Log of the srv_* serving-copy refreshes from the UC gold tables (warehouse -> Lakebase).",
+    "primary_key": [
+     "refresh_id"
+    ],
+    "columns": [
+     {
+      "name": "refresh_id",
+      "type": "BIGINT",
+      "comment": "Id",
+      "pk": true,
+      "fk": null
+     },
+     {
+      "name": "started_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "Start",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "finished_at",
+      "type": "TIMESTAMPTZ",
+      "comment": "End",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "status",
+      "type": "TEXT",
+      "comment": "Status",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "source",
+      "type": "TEXT",
+      "comment": "Source tier",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "rows",
+      "type": "JSONB",
+      "comment": "Rows per table",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "error",
+      "type": "TEXT",
+      "comment": "Error",
+      "pk": false,
+      "fk": null
+     },
+     {
+      "name": "triggered_by",
+      "type": "TEXT",
+      "comment": "Who / what",
+      "pk": false,
+      "fk": null
+     }
+    ]
+   }
+  ],
+  "domains": [
+   {
+    "name": "Tenders & BOQ",
+    "description": "Base Tender Data (header + BOQ lines) conformed into tenders and tender lines, plus notes.",
+    "tables": [
+     "stryker_uc06_tender_planning.bronze_base_tender_header",
+     "stryker_uc06_tender_planning.bronze_base_tender_lines",
+     "stryker_uc06_tender_planning.silver_tender",
+     "stryker_uc06_tender_planning.silver_tender_line",
+     "stryker_uc06_tender_planning.gold_tender_header",
+     "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header",
+     "lakebase:stryker_uc06_tender_planning.tender_note"
+    ]
+   },
+   {
+    "name": "Bids (L1)",
+    "description": "The L1 Bids sheet: bidders, ranks, quoted totals, gap to L1.",
+    "tables": [
+     "stryker_uc06_tender_planning.bronze_l1_bids",
+     "stryker_uc06_tender_planning.silver_bid",
+     "stryker_uc06_tender_planning.gold_tender_bids",
+     "lakebase:stryker_uc06_tender_planning.srv_gold_tender_bids"
+    ]
+   },
+   {
+    "name": "Priority & decisions",
+    "description": "Legacy Finalized Tender Priority sheet, engine recommendations and Business Head decisions.",
+    "tables": [
+     "stryker_uc06_tender_planning.bronze_finalized_tender_priority",
+     "lakebase:stryker_uc06_tender_planning.priority_review",
+     "lakebase:stryker_uc06_tender_planning.priority_recommendation"
+    ]
+   },
+   {
+    "name": "Inventory (JDE)",
+    "description": "JDE F4101 items and F41021 on-hand by branch / location / lot, with the SKU x branch position.",
+    "tables": [
+     "stryker_uc06_tender_planning.bronze_jde_f4101_item_master",
+     "stryker_uc06_tender_planning.bronze_jde_f41021_item_location",
+     "stryker_uc06_tender_planning.silver_item",
+     "stryker_uc06_tender_planning.silver_inventory",
+     "lakebase:stryker_uc06_tender_planning.srv_silver_inventory",
+     "stryker_uc06_tender_planning.gold_sku_branch_inventory",
+     "lakebase:stryker_uc06_tender_planning.srv_gold_sku_branch_inventory"
+    ]
+   },
+   {
+    "name": "Orders, invoices & shipments (JDE)",
+    "description": "JDE F4211 sales orders, F03B11 invoices and F4215 shipments, joined into the order trace.",
+    "tables": [
+     "stryker_uc06_tender_planning.bronze_jde_f4211_sales_order_detail",
+     "stryker_uc06_tender_planning.bronze_jde_f03b11_customer_ledger",
+     "stryker_uc06_tender_planning.bronze_jde_f4215_shipment_header",
+     "stryker_uc06_tender_planning.silver_sales_order_line",
+     "stryker_uc06_tender_planning.silver_invoice",
+     "stryker_uc06_tender_planning.silver_shipment",
+     "stryker_uc06_tender_planning.gold_order_trace",
+     "lakebase:stryker_uc06_tender_planning.srv_gold_order_trace"
+    ]
+   },
+   {
+    "name": "Fulfilment & manual updates",
+    "description": "Demand Team Fulfilment Workbook, Summarized Tracker, tender x SKU positions and maker-checker updates.",
+    "tables": [
+     "stryker_uc06_tender_planning.bronze_demand_fulfilment_workbook",
+     "stryker_uc06_tender_planning.bronze_tender_fulfilment_tracker",
+     "stryker_uc06_tender_planning.gold_tender_sku_position",
+     "lakebase:stryker_uc06_tender_planning.srv_gold_tender_sku_position",
+     "lakebase:stryker_uc06_tender_planning.manual_update"
+    ]
+   },
+   {
+    "name": "SLA & notifications",
+    "description": "SLA policies and the notification outbox (reminders, escalations, decisions).",
+    "tables": [
+     "lakebase:stryker_uc06_tender_planning.sla_policy",
+     "lakebase:stryker_uc06_tender_planning.notification_outbox"
+    ]
+   },
+   {
+    "name": "Governance & audit",
+    "description": "Roles, role audit, the append-only change history and serving-refresh log.",
+    "tables": [
+     "lakebase:stryker_uc06_tender_planning.app_user_role",
+     "lakebase:stryker_uc06_tender_planning.role_audit",
+     "lakebase:stryker_uc06_tender_planning.change_history",
+     "lakebase:stryker_uc06_tender_planning.serving_refresh"
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "id": "rel-01",
+    "from": "stryker_uc06_tender_planning.bronze_base_tender_lines.tender_id",
+    "to": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id",
+    "label": "BOQ line of tender",
+    "from_table": "stryker_uc06_tender_planning.bronze_base_tender_lines",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_base_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-02",
+    "from": "stryker_uc06_tender_planning.bronze_base_tender_lines.item_number",
+    "to": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master.IMLITM",
+    "label": "SKU (2nd item no.)",
+    "from_table": "stryker_uc06_tender_planning.bronze_base_tender_lines",
+    "from_columns": [
+     "item_number"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master",
+    "to_columns": [
+     "IMLITM"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-03",
+    "from": "stryker_uc06_tender_planning.bronze_l1_bids.tender_id",
+    "to": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id",
+    "label": "bid on tender",
+    "from_table": "stryker_uc06_tender_planning.bronze_l1_bids",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_base_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-04",
+    "from": "stryker_uc06_tender_planning.bronze_finalized_tender_priority.tender_id",
+    "to": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id",
+    "label": "legacy priority of",
+    "from_table": "stryker_uc06_tender_planning.bronze_finalized_tender_priority",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_base_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-05",
+    "from": "stryker_uc06_tender_planning.bronze_demand_fulfilment_workbook.tender_id",
+    "to": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id",
+    "label": "plan for tender",
+    "from_table": "stryker_uc06_tender_planning.bronze_demand_fulfilment_workbook",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_base_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-06",
+    "from": "stryker_uc06_tender_planning.bronze_demand_fulfilment_workbook.item_number",
+    "to": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master.IMLITM",
+    "label": "planned SKU",
+    "from_table": "stryker_uc06_tender_planning.bronze_demand_fulfilment_workbook",
+    "from_columns": [
+     "item_number"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master",
+    "to_columns": [
+     "IMLITM"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-07",
+    "from": "stryker_uc06_tender_planning.bronze_tender_fulfilment_tracker.tender_id",
+    "to": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id",
+    "label": "tracker row of",
+    "from_table": "stryker_uc06_tender_planning.bronze_tender_fulfilment_tracker",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_base_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-08",
+    "from": "stryker_uc06_tender_planning.bronze_jde_f41021_item_location.LIITM",
+    "to": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master.IMITM",
+    "label": "on hand of item",
+    "from_table": "stryker_uc06_tender_planning.bronze_jde_f41021_item_location",
+    "from_columns": [
+     "LIITM"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master",
+    "to_columns": [
+     "IMITM"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-09",
+    "from": "stryker_uc06_tender_planning.bronze_jde_f4211_sales_order_detail.SDITM",
+    "to": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master.IMITM",
+    "label": "ordered item",
+    "from_table": "stryker_uc06_tender_planning.bronze_jde_f4211_sales_order_detail",
+    "from_columns": [
+     "SDITM"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_jde_f4101_item_master",
+    "to_columns": [
+     "IMITM"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-10",
+    "from": "stryker_uc06_tender_planning.bronze_jde_f4211_sales_order_detail.SDVR01",
+    "to": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id",
+    "label": "order for tender (SDVR01)",
+    "from_table": "stryker_uc06_tender_planning.bronze_jde_f4211_sales_order_detail",
+    "from_columns": [
+     "SDVR01"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_base_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-11",
+    "from": "stryker_uc06_tender_planning.bronze_jde_f4211_sales_order_detail.SDSHPN",
+    "to": "stryker_uc06_tender_planning.bronze_jde_f4215_shipment_header.XHSHPN",
+    "label": "shipped in",
+    "from_table": "stryker_uc06_tender_planning.bronze_jde_f4211_sales_order_detail",
+    "from_columns": [
+     "SDSHPN"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_jde_f4215_shipment_header",
+    "to_columns": [
+     "XHSHPN"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-12",
+    "from": "stryker_uc06_tender_planning.bronze_jde_f4211_sales_order_detail.SDDOC",
+    "to": "stryker_uc06_tender_planning.bronze_jde_f03b11_customer_ledger.RPDOC",
+    "label": "invoiced on",
+    "from_table": "stryker_uc06_tender_planning.bronze_jde_f4211_sales_order_detail",
+    "from_columns": [
+     "SDDOC"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_jde_f03b11_customer_ledger",
+    "to_columns": [
+     "RPDOC"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-13",
+    "from": "stryker_uc06_tender_planning.silver_tender.tender_id",
+    "to": "stryker_uc06_tender_planning.bronze_base_tender_header.tender_id",
+    "label": "conformed from",
+    "from_table": "stryker_uc06_tender_planning.silver_tender",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.bronze_base_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-14",
+    "from": "stryker_uc06_tender_planning.silver_tender_line.tender_id",
+    "to": "stryker_uc06_tender_planning.silver_tender.tender_id",
+    "label": "line of tender",
+    "from_table": "stryker_uc06_tender_planning.silver_tender_line",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_tender",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-15",
+    "from": "stryker_uc06_tender_planning.silver_tender_line.sku",
+    "to": "stryker_uc06_tender_planning.silver_item.sku",
+    "label": "SKU",
+    "from_table": "stryker_uc06_tender_planning.silver_tender_line",
+    "from_columns": [
+     "sku"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_item",
+    "to_columns": [
+     "sku"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-16",
+    "from": "stryker_uc06_tender_planning.silver_bid.tender_id",
+    "to": "stryker_uc06_tender_planning.silver_tender.tender_id",
+    "label": "bid on tender",
+    "from_table": "stryker_uc06_tender_planning.silver_bid",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_tender",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-17",
+    "from": "stryker_uc06_tender_planning.silver_inventory.sku",
+    "to": "stryker_uc06_tender_planning.silver_item.sku",
+    "label": "stock of SKU",
+    "from_table": "stryker_uc06_tender_planning.silver_inventory",
+    "from_columns": [
+     "sku"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_item",
+    "to_columns": [
+     "sku"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-18",
+    "from": "stryker_uc06_tender_planning.silver_sales_order_line.tender_id",
+    "to": "stryker_uc06_tender_planning.silver_tender.tender_id",
+    "label": "order for tender",
+    "from_table": "stryker_uc06_tender_planning.silver_sales_order_line",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_tender",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-19",
+    "from": "stryker_uc06_tender_planning.silver_sales_order_line.sku",
+    "to": "stryker_uc06_tender_planning.silver_item.sku",
+    "label": "ordered SKU",
+    "from_table": "stryker_uc06_tender_planning.silver_sales_order_line",
+    "from_columns": [
+     "sku"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_item",
+    "to_columns": [
+     "sku"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-20",
+    "from": "stryker_uc06_tender_planning.silver_sales_order_line.shipment_no",
+    "to": "stryker_uc06_tender_planning.silver_shipment.shipment_no",
+    "label": "shipped in",
+    "from_table": "stryker_uc06_tender_planning.silver_sales_order_line",
+    "from_columns": [
+     "shipment_no"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_shipment",
+    "to_columns": [
+     "shipment_no"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-21",
+    "from": "stryker_uc06_tender_planning.silver_sales_order_line.invoice_no",
+    "to": "stryker_uc06_tender_planning.silver_invoice.invoice_no",
+    "label": "invoiced on",
+    "from_table": "stryker_uc06_tender_planning.silver_sales_order_line",
+    "from_columns": [
+     "invoice_no"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_invoice",
+    "to_columns": [
+     "invoice_no"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-22",
+    "from": "stryker_uc06_tender_planning.silver_invoice.tender_id",
+    "to": "stryker_uc06_tender_planning.silver_tender.tender_id",
+    "label": "invoice for tender",
+    "from_table": "stryker_uc06_tender_planning.silver_invoice",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_tender",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-23",
+    "from": "stryker_uc06_tender_planning.gold_tender_header.tender_id",
+    "to": "stryker_uc06_tender_planning.silver_tender.tender_id",
+    "label": "header view of",
+    "from_table": "stryker_uc06_tender_planning.gold_tender_header",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_tender",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-24",
+    "from": "stryker_uc06_tender_planning.gold_tender_sku_position.tender_id",
+    "to": "stryker_uc06_tender_planning.gold_tender_header.tender_id",
+    "label": "position in tender",
+    "from_table": "stryker_uc06_tender_planning.gold_tender_sku_position",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.gold_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-25",
+    "from": "stryker_uc06_tender_planning.gold_tender_sku_position.sku",
+    "to": "stryker_uc06_tender_planning.silver_item.sku",
+    "label": "position SKU",
+    "from_table": "stryker_uc06_tender_planning.gold_tender_sku_position",
+    "from_columns": [
+     "sku"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_item",
+    "to_columns": [
+     "sku"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-26",
+    "from": "stryker_uc06_tender_planning.gold_sku_branch_inventory.sku",
+    "to": "stryker_uc06_tender_planning.silver_item.sku",
+    "label": "inventory of SKU",
+    "from_table": "stryker_uc06_tender_planning.gold_sku_branch_inventory",
+    "from_columns": [
+     "sku"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_item",
+    "to_columns": [
+     "sku"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-27",
+    "from": "stryker_uc06_tender_planning.gold_order_trace.tender_id",
+    "to": "stryker_uc06_tender_planning.gold_tender_header.tender_id",
+    "label": "trace of tender",
+    "from_table": "stryker_uc06_tender_planning.gold_order_trace",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.gold_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-28",
+    "from": "stryker_uc06_tender_planning.gold_order_trace.shipment_no",
+    "to": "stryker_uc06_tender_planning.silver_shipment.shipment_no",
+    "label": "shipment",
+    "from_table": "stryker_uc06_tender_planning.gold_order_trace",
+    "from_columns": [
+     "shipment_no"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_shipment",
+    "to_columns": [
+     "shipment_no"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-29",
+    "from": "stryker_uc06_tender_planning.gold_tender_bids.tender_id",
+    "to": "stryker_uc06_tender_planning.gold_tender_header.tender_id",
+    "label": "bid board of",
+    "from_table": "stryker_uc06_tender_planning.gold_tender_bids",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.gold_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "medallion",
+    "enforced": false
+   },
+   {
+    "id": "rel-30",
+    "from": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header.tender_id",
+    "to": "stryker_uc06_tender_planning.gold_tender_header.tender_id",
+    "label": "serving copy (app refresh)",
+    "from_table": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.gold_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "sync",
+    "enforced": false
+   },
+   {
+    "id": "rel-31",
+    "from": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_sku_position.position_id",
+    "to": "stryker_uc06_tender_planning.gold_tender_sku_position.position_id",
+    "label": "serving copy (app refresh)",
+    "from_table": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_sku_position",
+    "from_columns": [
+     "position_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.gold_tender_sku_position",
+    "to_columns": [
+     "position_id"
+    ],
+    "kind": "sync",
+    "enforced": false
+   },
+   {
+    "id": "rel-32",
+    "from": "lakebase:stryker_uc06_tender_planning.srv_gold_sku_branch_inventory.sku",
+    "to": "stryker_uc06_tender_planning.gold_sku_branch_inventory.sku",
+    "label": "serving copy (app refresh)",
+    "from_table": "lakebase:stryker_uc06_tender_planning.srv_gold_sku_branch_inventory",
+    "from_columns": [
+     "sku"
+    ],
+    "to_table": "stryker_uc06_tender_planning.gold_sku_branch_inventory",
+    "to_columns": [
+     "sku"
+    ],
+    "kind": "sync",
+    "enforced": false
+   },
+   {
+    "id": "rel-33",
+    "from": "lakebase:stryker_uc06_tender_planning.srv_gold_order_trace.trace_id",
+    "to": "stryker_uc06_tender_planning.gold_order_trace.trace_id",
+    "label": "serving copy (app refresh)",
+    "from_table": "lakebase:stryker_uc06_tender_planning.srv_gold_order_trace",
+    "from_columns": [
+     "trace_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.gold_order_trace",
+    "to_columns": [
+     "trace_id"
+    ],
+    "kind": "sync",
+    "enforced": false
+   },
+   {
+    "id": "rel-34",
+    "from": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_bids.bid_id",
+    "to": "stryker_uc06_tender_planning.gold_tender_bids.bid_id",
+    "label": "serving copy (app refresh)",
+    "from_table": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_bids",
+    "from_columns": [
+     "bid_id"
+    ],
+    "to_table": "stryker_uc06_tender_planning.gold_tender_bids",
+    "to_columns": [
+     "bid_id"
+    ],
+    "kind": "sync",
+    "enforced": false
+   },
+   {
+    "id": "rel-35",
+    "from": "lakebase:stryker_uc06_tender_planning.srv_silver_inventory.sku",
+    "to": "stryker_uc06_tender_planning.silver_inventory.sku",
+    "label": "serving copy (app refresh)",
+    "from_table": "lakebase:stryker_uc06_tender_planning.srv_silver_inventory",
+    "from_columns": [
+     "sku"
+    ],
+    "to_table": "stryker_uc06_tender_planning.silver_inventory",
+    "to_columns": [
+     "sku"
+    ],
+    "kind": "sync",
+    "enforced": false
+   },
+   {
+    "id": "rel-36",
+    "from": "lakebase:stryker_uc06_tender_planning.priority_review.tender_id",
+    "to": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header.tender_id",
+    "label": "decision for tender",
+    "from_table": "lakebase:stryker_uc06_tender_planning.priority_review",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "lakebase",
+    "enforced": false
+   },
+   {
+    "id": "rel-37",
+    "from": "lakebase:stryker_uc06_tender_planning.priority_recommendation.tender_id",
+    "to": "lakebase:stryker_uc06_tender_planning.priority_review.tender_id",
+    "label": "recommendation history",
+    "from_table": "lakebase:stryker_uc06_tender_planning.priority_recommendation",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "lakebase:stryker_uc06_tender_planning.priority_review",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "lakebase",
+    "enforced": false
+   },
+   {
+    "id": "rel-38",
+    "from": "lakebase:stryker_uc06_tender_planning.manual_update.tender_id",
+    "to": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header.tender_id",
+    "label": "update on tender",
+    "from_table": "lakebase:stryker_uc06_tender_planning.manual_update",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "lakebase",
+    "enforced": false
+   },
+   {
+    "id": "rel-39",
+    "from": "lakebase:stryker_uc06_tender_planning.manual_update.entity_key",
+    "to": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_sku_position.position_id",
+    "label": "position updated (POSITION)",
+    "from_table": "lakebase:stryker_uc06_tender_planning.manual_update",
+    "from_columns": [
+     "entity_key"
+    ],
+    "to_table": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_sku_position",
+    "to_columns": [
+     "position_id"
+    ],
+    "kind": "lakebase",
+    "enforced": false
+   },
+   {
+    "id": "rel-40",
+    "from": "lakebase:stryker_uc06_tender_planning.change_history.tender_id",
+    "to": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header.tender_id",
+    "label": "history of tender",
+    "from_table": "lakebase:stryker_uc06_tender_planning.change_history",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "lakebase",
+    "enforced": false
+   },
+   {
+    "id": "rel-41",
+    "from": "lakebase:stryker_uc06_tender_planning.notification_outbox.tender_id",
+    "to": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header.tender_id",
+    "label": "notice about tender",
+    "from_table": "lakebase:stryker_uc06_tender_planning.notification_outbox",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "lakebase",
+    "enforced": false
+   },
+   {
+    "id": "rel-42",
+    "from": "lakebase:stryker_uc06_tender_planning.tender_note.tender_id",
+    "to": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header.tender_id",
+    "label": "note on tender",
+    "from_table": "lakebase:stryker_uc06_tender_planning.tender_note",
+    "from_columns": [
+     "tender_id"
+    ],
+    "to_table": "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header",
+    "to_columns": [
+     "tender_id"
+    ],
+    "kind": "lakebase",
+    "enforced": false
+   },
+   {
+    "id": "rel-43",
+    "from": "lakebase:stryker_uc06_tender_planning.role_audit.email",
+    "to": "lakebase:stryker_uc06_tender_planning.app_user_role.email",
+    "label": "audit of grant",
+    "from_table": "lakebase:stryker_uc06_tender_planning.role_audit",
+    "from_columns": [
+     "email"
+    ],
+    "to_table": "lakebase:stryker_uc06_tender_planning.app_user_role",
+    "to_columns": [
+     "email"
+    ],
+    "kind": "lakebase",
+    "enforced": false
+   }
+  ],
+  "primary_keys": {
+   "stryker_uc06_tender_planning.bronze_base_tender_header": [
+    "tender_id"
+   ],
+   "stryker_uc06_tender_planning.bronze_base_tender_lines": [
+    "tender_id",
+    "boq_line_no"
+   ],
+   "stryker_uc06_tender_planning.bronze_l1_bids": [
+    "bid_id"
+   ],
+   "stryker_uc06_tender_planning.bronze_finalized_tender_priority": [
+    "tender_id"
+   ],
+   "stryker_uc06_tender_planning.bronze_demand_fulfilment_workbook": [
+    "workbook_row_id"
+   ],
+   "stryker_uc06_tender_planning.bronze_tender_fulfilment_tracker": [
+    "tracker_row_id"
+   ],
+   "stryker_uc06_tender_planning.bronze_jde_f4101_item_master": [
+    "IMITM"
+   ],
+   "stryker_uc06_tender_planning.bronze_jde_f41021_item_location": [
+    "LIITM",
+    "LIMCU",
+    "LILOCN",
+    "LILOTN"
+   ],
+   "stryker_uc06_tender_planning.bronze_jde_f4211_sales_order_detail": [
+    "SDKCOO",
+    "SDDOCO",
+    "SDDCTO",
+    "SDLNID"
+   ],
+   "stryker_uc06_tender_planning.bronze_jde_f03b11_customer_ledger": [
+    "RPKCO",
+    "RPDOC",
+    "RPDCT",
+    "RPSFX"
+   ],
+   "stryker_uc06_tender_planning.bronze_jde_f4215_shipment_header": [
+    "XHSHPN"
+   ],
+   "stryker_uc06_tender_planning.silver_tender": [
+    "tender_id"
+   ],
+   "stryker_uc06_tender_planning.silver_tender_line": [
+    "tender_id",
+    "line_no"
+   ],
+   "stryker_uc06_tender_planning.silver_bid": [
+    "bid_id"
+   ],
+   "stryker_uc06_tender_planning.silver_item": [
+    "sku"
+   ],
+   "stryker_uc06_tender_planning.silver_inventory": [
+    "sku",
+    "branch",
+    "location",
+    "lot"
+   ],
+   "lakebase:stryker_uc06_tender_planning.srv_silver_inventory": [
+    "sku",
+    "branch",
+    "location",
+    "lot"
+   ],
+   "stryker_uc06_tender_planning.silver_sales_order_line": [
+    "order_no",
+    "order_type",
+    "line_id"
+   ],
+   "stryker_uc06_tender_planning.silver_invoice": [
+    "invoice_no"
+   ],
+   "stryker_uc06_tender_planning.silver_shipment": [
+    "shipment_no"
+   ],
+   "stryker_uc06_tender_planning.gold_tender_header": [
+    "tender_id"
+   ],
+   "lakebase:stryker_uc06_tender_planning.srv_gold_tender_header": [
+    "tender_id"
+   ],
+   "stryker_uc06_tender_planning.gold_tender_sku_position": [
+    "position_id"
+   ],
+   "lakebase:stryker_uc06_tender_planning.srv_gold_tender_sku_position": [
+    "position_id"
+   ],
+   "stryker_uc06_tender_planning.gold_sku_branch_inventory": [
+    "sku",
+    "branch"
+   ],
+   "lakebase:stryker_uc06_tender_planning.srv_gold_sku_branch_inventory": [
+    "sku",
+    "branch"
+   ],
+   "stryker_uc06_tender_planning.gold_order_trace": [
+    "trace_id"
+   ],
+   "lakebase:stryker_uc06_tender_planning.srv_gold_order_trace": [
+    "trace_id"
+   ],
+   "stryker_uc06_tender_planning.gold_tender_bids": [
+    "bid_id"
+   ],
+   "lakebase:stryker_uc06_tender_planning.srv_gold_tender_bids": [
+    "bid_id"
+   ],
+   "lakebase:stryker_uc06_tender_planning.app_user_role": [
+    "email",
+    "role"
+   ],
+   "lakebase:stryker_uc06_tender_planning.role_audit": [
+    "audit_id"
+   ],
+   "lakebase:stryker_uc06_tender_planning.sla_policy": [
+    "policy_key"
+   ],
+   "lakebase:stryker_uc06_tender_planning.priority_review": [
+    "tender_id"
+   ],
+   "lakebase:stryker_uc06_tender_planning.priority_recommendation": [
+    "rec_id"
+   ],
+   "lakebase:stryker_uc06_tender_planning.manual_update": [
+    "request_id"
+   ],
+   "lakebase:stryker_uc06_tender_planning.change_history": [
+    "history_id"
+   ],
+   "lakebase:stryker_uc06_tender_planning.notification_outbox": [
+    "message_id"
+   ],
+   "lakebase:stryker_uc06_tender_planning.tender_note": [
+    "note_id"
+   ],
+   "lakebase:stryker_uc06_tender_planning.serving_refresh": [
+    "refresh_id"
+   ]
+  },
+  "architecture": {
+   "nodes": [
+    {
+     "id": "excel",
+     "label": "Excel trackers (Tender Ops, Demand, BH)",
+     "kind": "external",
+     "lane": "outside",
+     "sublabel": "Base Tender Data, L1 Bids, Finalized Priority, Fulfilment Workbook, Summarized Tracker - referenced, never copied back"
+    },
+    {
+     "id": "jde",
+     "label": "JDE E1 (ERP)",
+     "kind": "external",
+     "lane": "outside",
+     "sublabel": "F4101 \u00b7 F41021 on hand \u00b7 F4211 SO \u00b7 F03B11 invoices \u00b7 F4215 shipments - read-only extracts"
+    },
+    {
+     "id": "portals",
+     "label": "GeM / CPPP / state portals",
+     "kind": "external",
+     "lane": "outside",
+     "sublabel": "tender references and bid-opening statements"
+    },
+    {
+     "id": "uc_bronze",
+     "label": "Bronze",
+     "kind": "uc",
+     "lane": "bronze",
+     "sublabel": "serverless_stable_bico5u_catalog.stryker_uc06_tender_planning \u00b7 11 raw extracts (synthetic)"
+    },
+    {
+     "id": "uc_silver",
+     "label": "Silver",
+     "kind": "uc",
+     "lane": "silver",
+     "sublabel": "conformed tenders, JDE decoded"
+    },
+    {
+     "id": "uc_gold",
+     "label": "Gold",
+     "kind": "uc",
+     "lane": "gold",
+     "sublabel": "tender header, tender x SKU position, SKU x branch inventory, order trace, bid board"
+    },
+    {
+     "id": "lb_serving",
+     "label": "Lakebase serving (srv_*)",
+     "kind": "lakebase",
+     "lane": "lakebase",
+     "sublabel": "stryker_uc06_tender_planning \u00b7 copies refreshed by the app"
+    },
+    {
+     "id": "lb_app",
+     "label": "Lakebase workflow tables",
+     "kind": "lakebase",
+     "lane": "lakebase",
+     "sublabel": "priority reviews, manual updates, change history, outbox, roles"
+    },
+    {
+     "id": "app",
+     "label": "Tender Planning & Tracking app",
+     "kind": "app",
+     "lane": "app",
+     "sublabel": "FastAPI + React \u00b7 priority engine \u00b7 allocation \u00b7 SLA rules"
+    },
+    {
+     "id": "notify",
+     "label": "Email / Teams adapters",
+     "kind": "app",
+     "lane": "app",
+     "sublabel": "SMTP + Adaptive Card webhook; SIMULATED when not configured"
+    }
+   ],
+   "edges": [
+    {
+     "from": "excel",
+     "to": "uc_bronze",
+     "label": "sheet extracts"
+    },
+    {
+     "from": "jde",
+     "to": "uc_bronze",
+     "label": "table extracts"
+    },
+    {
+     "from": "portals",
+     "to": "uc_bronze",
+     "label": "tender refs, L1 statements"
+    },
+    {
+     "from": "uc_bronze",
+     "to": "uc_silver",
+     "label": "conform + decode"
+    },
+    {
+     "from": "uc_silver",
+     "to": "uc_gold",
+     "label": "positions, trace, inventory"
+    },
+    {
+     "from": "uc_gold",
+     "to": "lb_serving",
+     "label": "app refresh (warehouse -> Lakebase)"
+    },
+    {
+     "from": "lb_serving",
+     "to": "app",
+     "label": "read tier 1"
+    },
+    {
+     "from": "uc_gold",
+     "to": "app",
+     "label": "read tier 2 (SQL warehouse)"
+    },
+    {
+     "from": "app",
+     "to": "lb_app",
+     "label": "governed writes (one transaction)"
+    },
+    {
+     "from": "app",
+     "to": "notify",
+     "label": "outbox dispatch"
+    }
+   ]
+  }
+ }
+}

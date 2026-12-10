@@ -1,0 +1,573 @@
+# =====================================================================================================================
+# UC06 Tender Planning & Tracking — lakehouse contract (single source of truth)
+#
+# Read by: src/setup/build_lakehouse.py (CREATE TABLE ... COMMENT, bronze INSERTs, silver/gold SQL),
+#          app/backend/core/catalog.py (reader projection + coercion), the ER data-model payload.
+# Every table and column COMMENT here is written to Unity Catalog — they are the descriptions in the ER explorer.
+# columns: [name, Spark SQL type, comment]; pk: logical primary key; serve: true = the app keeps a Lakebase serving
+# copy (srv_<name>) refreshed from the warehouse; domain: ER business domain.
+# =====================================================================================================================
+as_of: "2026-12-09"
+
+bronze:
+  bronze_base_tender_header:
+    domain: tender
+    source: Base Tender Data (Excel)
+    comment: "Base Tender Data — tender header sheet maintained by Tender Operations in Excel (one row per tender). Raw as delivered: dates are dd-MMM-yyyy text, values in INR lakh."
+    pk: [tender_id]
+    columns:
+      - [tender_id, STRING, "Internal tender id (TND-YYYY-NNNN) used across every tracker"]
+      - [tender_ref_no, STRING, "Buyer / portal tender reference (GeM bid number, CPPP tender id or state-portal number)"]
+      - [portal, STRING, "Procurement channel: GEM (Government e-Marketplace), CPPP (eprocure.gov.in), STATE_PORTAL, PRIVATE_RFQ"]
+      - [buyer_name, STRING, "Issuing institution (government hospital, AIIMS/INI, ESIC, defence, PSU or private chain)"]
+      - [buyer_type_raw, STRING, "Buyer type as typed in the Excel sheet (free text; standardised to govt_class in silver)"]
+      - [buyer_city, STRING, "Buyer city"]
+      - [buyer_state, STRING, "Buyer state / union territory"]
+      - [region, STRING, "Stryker India sales region: North, South, East, West"]
+      - [jde_an8, BIGINT, "JDE address-book number (AN8) of the buyer as sold-to customer"]
+      - [tender_title, STRING, "Tender title / scope"]
+      - [franchise_code, STRING, "Primary franchise: JR, TRAUMA, SPINE, NEURO, ENDO, MEDICAL, INSTRUMENTS"]
+      - [strategic_flag, STRING, "Y when Sales/GLO marked the tender strategically important (reference site, national rate contract)"]
+      - [strategic_reason, STRING, "Why the tender is strategic (free text)"]
+      - [publish_date, STRING, "Tender publish date (dd-MMM-yyyy text)"]
+      - [bid_due_date, STRING, "Bid submission due date (dd-MMM-yyyy text)"]
+      - [bid_open_date, STRING, "Financial bid opening date when opened (dd-MMM-yyyy text)"]
+      - [estimated_value_lakh, DOUBLE, "Estimated tender value in INR lakh (1 lakh = 100,000 INR) from the BOQ"]
+      - [emd_lakh, DOUBLE, "Earnest money deposit in INR lakh"]
+      - [contract_type, STRING, "ONE_TIME, RATE_CONTRACT_1Y, RATE_CONTRACT_2Y or RATE_CONTRACT_3Y"]
+      - [delivery_period_days, INT, "Delivery period from purchase order, in days"]
+      - [tender_stage, STRING, "IDENTIFIED, BID_SUBMITTED, TECH_EVAL, FIN_EVAL, AWARDED, IN_FULFILMENT, COMPLETED, LOST or CANCELLED"]
+      - [po_number, STRING, "Buyer purchase order / supply order number once awarded"]
+      - [po_date, STRING, "Purchase order date (dd-MMM-yyyy text)"]
+      - [required_by_date, STRING, "Delivery due date per the PO (dd-MMM-yyyy text)"]
+      - [sales_owner, STRING, "Key account manager owning the tender"]
+      - [tender_ops_owner, STRING, "Tender Operations owner"]
+      - [remarks, STRING, "Free-text remarks from the sheet"]
+      - [last_updated, STRING, "Sheet last-updated date (dd-MMM-yyyy text)"]
+  bronze_base_tender_lines:
+    domain: tender
+    source: Base Tender Data (Excel)
+    comment: "Base Tender Data — BOQ (bill of quantities) sheet: one row per tender line item mapped to a Stryker SKU."
+    pk: [tender_id, boq_line_no]
+    columns:
+      - [tender_id, STRING, "Tender id (bronze_base_tender_header.tender_id)"]
+      - [boq_line_no, INT, "BOQ line number within the tender"]
+      - [item_number, STRING, "Stryker SKU = JDE 2nd item number (F4101.IMLITM)"]
+      - [boq_item_description, STRING, "Item description as written in the buyer's BOQ"]
+      - [requested_qty, INT, "Quantity requested by the buyer"]
+      - [uom, STRING, "Unit of measure (EA)"]
+      - [quoted_unit_price_inr, DOUBLE, "Stryker quoted unit price, INR"]
+      - [line_value_inr, DOUBLE, "requested_qty x quoted_unit_price_inr, INR"]
+      - [required_by_date, STRING, "Required-by date for the line (dd-MMM-yyyy text)"]
+  bronze_l1_bids:
+    domain: bids
+    source: L1 Bids (Excel)
+    comment: "L1 Bids sheet — bidders and quoted totals captured from the portal bid-opening statement (rank L1 = lowest evaluated bid)."
+    pk: [bid_id]
+    columns:
+      - [bid_id, STRING, "Row id in the L1 Bids sheet"]
+      - [tender_id, STRING, "Tender id"]
+      - [bidder_name, STRING, "Bidder (Stryker India or competitor)"]
+      - [is_stryker, STRING, "Y for Stryker's own bid"]
+      - [quoted_total_inr, DOUBLE, "Quoted total in INR (null until the financial bid is opened, except Stryker's own)"]
+      - [rank_label, STRING, "L1, L2, L3 ... after financial opening; null while unopened"]
+      - [technically_qualified, STRING, "Y, N or PENDING (technical evaluation outcome)"]
+      - [bid_opened_on, STRING, "Financial bid opening date (dd-MMM-yyyy text)"]
+      - [source_sheet, STRING, "Name of the source sheet"]
+  bronze_finalized_tender_priority:
+    domain: priority
+    source: Finalized Tender Priority (Excel)
+    comment: "Finalized Tender Priority sheet — the legacy manual priority (Critical/High/Medium/Low) agreed by Business Heads over email before this app."
+    pk: [tender_id]
+    columns:
+      - [tender_id, STRING, "Tender id"]
+      - [finalized_priority, STRING, "Legacy priority label: Critical, High, Medium or Low"]
+      - [finalized_by, STRING, "Business Head who finalized it (name as written in the sheet)"]
+      - [finalized_on, STRING, "Date finalized (dd-MMM-yyyy text)"]
+      - [basis_remarks, STRING, "Basis noted in the sheet"]
+  bronze_demand_fulfilment_workbook:
+    domain: fulfilment
+    source: Demand Team Fulfilment Workbook (Excel)
+    comment: "Demand Team Fulfilment Workbook — the demand planners' plan per tender x SKU: planned source branch, quantity, status and import ETA."
+    pk: [workbook_row_id]
+    columns:
+      - [workbook_row_id, STRING, "Row id in the workbook"]
+      - [tender_id, STRING, "Tender id"]
+      - [item_number, STRING, "Stryker SKU (JDE 2nd item number)"]
+      - [requested_qty, INT, "Requested quantity copied from the BOQ"]
+      - [planned_qty, INT, "Quantity the demand team plans to supply"]
+      - [planned_source_branch, STRING, "Planned JDE branch/plant (IN10 Gurugram, IN20 Bhiwandi, IN30 Chennai, IN40 Kolkata, IN50 Bengaluru, IN60 Hyderabad)"]
+      - [planned_dispatch_date, STRING, "Planned dispatch date (dd-MMM-yyyy text)"]
+      - [plan_status, STRING, "Planner status: Allocated, Stock awaited, Import indent raised, Partially available, Quality hold, Dispatched, Bid planning, Capacity check, Reserved for bid, Bid lost - release"]
+      - [import_indent_eta, STRING, "ETA of the import indent covering a shortage (dd-MMM-yyyy text)"]
+      - [demand_planner, STRING, "Demand planner owning the row"]
+      - [remarks, STRING, "Planner remarks"]
+  bronze_tender_fulfilment_tracker:
+    domain: fulfilment
+    source: Summarized Tender Fulfilment Tracker (Excel)
+    comment: "Summarized Tender Fulfilment Tracker — Tender Ops' manual roll-up of supplied vs requested per tender (can drift from JDE)."
+    pk: [tracker_row_id]
+    columns:
+      - [tracker_row_id, STRING, "Row id in the tracker"]
+      - [tender_id, STRING, "Tender id"]
+      - [total_requested_qty, INT, "Total requested quantity (all BOQ lines)"]
+      - [total_supplied_qty, INT, "Total supplied quantity as typed by Tender Ops"]
+      - [supply_pct, DOUBLE, "Supplied / requested, percent, per the tracker"]
+      - [last_dispatch_date, STRING, "Last dispatch date (dd-MMM-yyyy text)"]
+      - [invoice_status, STRING, "Invoice status as typed: Pending, Partially invoiced, Invoiced to date, All invoiced"]
+      - [tracker_remarks, STRING, "Tracker remarks"]
+      - [updated_by, STRING, "Who updated the row"]
+      - [updated_on, STRING, "Last update date (dd-MMM-yyyy text)"]
+  bronze_jde_f4101_item_master:
+    domain: inventory
+    source: JDE F4101
+    comment: "JDE E1 F4101 Item Master extract (IM prefix) — Stryker India SKU master."
+    pk: [IMITM]
+    columns:
+      - [IMITM, BIGINT, "IMITM: short item number (8-digit internal key)"]
+      - [IMLITM, STRING, "IMLITM: 2nd item number = Stryker catalogue SKU"]
+      - [IMAITM, STRING, "IMAITM: 3rd item number (stock code)"]
+      - [IMDSC1, STRING, "IMDSC1: description line 1 (30 chars)"]
+      - [IMDSC2, STRING, "IMDSC2: description line 2"]
+      - [IMSRP1, STRING, "IMSRP1: sales category code 1 = franchise (JR, TRAUMA, SPINE, NEURO, ENDO, MEDICAL, INSTRUMENTS)"]
+      - [IMSRP2, STRING, "IMSRP2: sales category code 2 = product line"]
+      - [IMUOM1, STRING, "IMUOM1: primary unit of measure"]
+      - [IMSTKT, STRING, "IMSTKT: stocking type (S = stocked)"]
+      - [IMGLPT, STRING, "IMGLPT: G/L class (IN30 implants, IN40 capital equipment)"]
+      - [IMLNTY, STRING, "IMLNTY: line type (S = stock)"]
+      - [IMLOTS, STRING, "IMLOTS: lot-control flag (1 = lot controlled)"]
+      - [IMUPRC, DOUBLE, "List price, INR (from the F4106 base price, carried for convenience)"]
+  bronze_jde_f41021_item_location:
+    domain: inventory
+    source: JDE F41021
+    comment: "JDE E1 F41021 Item Location extract (LI prefix) — on-hand and commitments per item x branch/plant x location x lot. Quantities in EA, display decimals 0. Dates are JDE Julian CYYDDD."
+    pk: [LIITM, LIMCU, LILOCN, LILOTN]
+    columns:
+      - [LIITM, BIGINT, "LIITM: short item number (F4101.IMITM)"]
+      - [LILITM, STRING, "LILITM: 2nd item number (SKU) carried from F4101 for readability"]
+      - [LIMCU, STRING, "LIMCU: branch/plant business unit, right-justified in 12 chars (IN10 Gurugram DC, IN20 Bhiwandi DC, IN30 Chennai, IN40 Kolkata, IN50 Bengaluru, IN60 Hyderabad)"]
+      - [LILOCN, STRING, "LILOCN: storage location (aisle-bin-level)"]
+      - [LILOTN, STRING, "LILOTN: lot / serial number"]
+      - [LIPBIN, STRING, "LIPBIN: P = primary location, S = secondary"]
+      - [LIGLPT, STRING, "LIGLPT: G/L class code"]
+      - [LILOTS, STRING, "LILOTS: lot status code (blank = approved/available, H = quality hold)"]
+      - [LIPQOH, INT, "LIPQOH: quantity on hand (primary UOM)"]
+      - [LIHCOM, INT, "LIHCOM: hard-committed quantity (sales orders picked against this lot)"]
+      - [LIPCOM, INT, "LIPCOM: soft-committed quantity (sales/reservation orders entered, not yet picked)"]
+      - [LIFCOM, INT, "LIFCOM: future-committed quantity"]
+      - [LIQOWO, INT, "LIQOWO: quantity on work order"]
+      - [LIPREQ, INT, "LIPREQ: quantity on purchase order (inbound import indent)"]
+      - [LIQTTR, INT, "LIQTTR: quantity in transit"]
+      - [LIQTIN, INT, "LIQTIN: quantity in inspection"]
+      - [LILRCJ, INT, "LILRCJ: last receipt date (JDE Julian CYYDDD)"]
+      - [LIUPMJ, INT, "LIUPMJ: date updated (JDE Julian CYYDDD)"]
+      - [LITDAY, INT, "LITDAY: time of day updated (HHMMSS)"]
+      - [LIUSER, STRING, "LIUSER: user id of the last update"]
+  bronze_jde_f4211_sales_order_detail:
+    domain: orders
+    source: JDE F4211
+    comment: "JDE E1 F4211 Sales Order Detail extract (SD prefix) — tender sales orders and reservation orders. SDVR01 carries the tender id. Dates are JDE Julian CYYDDD; SDLNID is the line number x 1000."
+    pk: [SDKCOO, SDDOCO, SDDCTO, SDLNID]
+    columns:
+      - [SDKCOO, STRING, "SDKCOO: order company (00010 = Stryker India)"]
+      - [SDDOCO, BIGINT, "SDDOCO: sales order number"]
+      - [SDDCTO, STRING, "SDDCTO: order type (SO = sales order, S5 = bid reservation order)"]
+      - [SDLNID, INT, "SDLNID: line number x 1000 (1000 = line 1.000; 2001 = split line 2.001)"]
+      - [SDMCU, STRING, "SDMCU: shipping branch/plant (12-char right-justified)"]
+      - [SDAN8, BIGINT, "SDAN8: sold-to address number"]
+      - [SDSHAN, BIGINT, "SDSHAN: ship-to address number"]
+      - [SDITM, BIGINT, "SDITM: short item number"]
+      - [SDLITM, STRING, "SDLITM: 2nd item number (SKU)"]
+      - [SDDSC1, STRING, "SDDSC1: item description"]
+      - [SDUOM, STRING, "SDUOM: transaction unit of measure"]
+      - [SDUORG, INT, "SDUORG: quantity ordered"]
+      - [SDSOQS, INT, "SDSOQS: quantity shipped"]
+      - [SDSOBK, INT, "SDSOBK: quantity backordered"]
+      - [SDSOCN, INT, "SDSOCN: quantity cancelled"]
+      - [SDUPRC, DOUBLE, "SDUPRC: unit price, INR"]
+      - [SDAEXP, DOUBLE, "SDAEXP: extended price, INR"]
+      - [SDTRDJ, INT, "SDTRDJ: order date (Julian)"]
+      - [SDDRQJ, INT, "SDDRQJ: requested date (Julian)"]
+      - [SDPDDJ, INT, "SDPDDJ: promised delivery date (Julian)"]
+      - [SDADDJ, INT, "SDADDJ: actual ship date (Julian, 0 = not shipped)"]
+      - [SDIVD, INT, "SDIVD: invoice date (Julian, 0 = not invoiced)"]
+      - [SDDOC, BIGINT, "SDDOC: invoice document number (0 = not invoiced)"]
+      - [SDDCT, STRING, "SDDCT: invoice document type (RI)"]
+      - [SDLTTR, STRING, "SDLTTR: last status (520 entered, 540 pick slip printed, 560 ship confirmed, 580 invoice printed, 620 sales updated)"]
+      - [SDNXTR, STRING, "SDNXTR: next status (540 pick, 560 ship confirm, 580 print invoice, 620 sales update, 999 closed)"]
+      - [SDVR01, STRING, "SDVR01: customer reference = tender id"]
+      - [SDVR02, STRING, "SDVR02: reference 2 = buyer PO / tender reference"]
+      - [SDSHPN, BIGINT, "SDSHPN: shipment number (F4215.XHSHPN, 0 = none)"]
+      - [SDLNTY, STRING, "SDLNTY: line type"]
+  bronze_jde_f03b11_customer_ledger:
+    domain: orders
+    source: JDE F03B11
+    comment: "JDE E1 F03B11 Customer Ledger extract (RP prefix) — tax invoices raised against tender sales orders. Dates are JDE Julian CYYDDD."
+    pk: [RPKCO, RPDOC, RPDCT, RPSFX]
+    columns:
+      - [RPKCO, STRING, "RPKCO: document company"]
+      - [RPDOC, BIGINT, "RPDOC: invoice document number (= F4211.SDDOC)"]
+      - [RPDCT, STRING, "RPDCT: document type (RI = sales invoice)"]
+      - [RPSFX, STRING, "RPSFX: pay item"]
+      - [RPAN8, BIGINT, "RPAN8: customer address number"]
+      - [RPDIVJ, INT, "RPDIVJ: invoice date (Julian)"]
+      - [RPDDJ, INT, "RPDDJ: due date (Julian)"]
+      - [RPAG, DOUBLE, "RPAG: gross amount, INR"]
+      - [RPAAP, DOUBLE, "RPAAP: open amount, INR"]
+      - [RPPST, STRING, "RPPST: pay status (A = approved/open, P = paid)"]
+      - [RPSDOC, BIGINT, "RPSDOC: sales order number"]
+      - [RPSDCT, STRING, "RPSDCT: sales order type"]
+      - [RPVR01, STRING, "RPVR01: reference = tender id"]
+      - [RPCRCD, STRING, "RPCRCD: currency code"]
+  bronze_jde_f4215_shipment_header:
+    domain: orders
+    source: JDE F4215
+    comment: "JDE E1 F4215 Shipment Header extract (XH prefix) — outbound shipments with carrier, AWB/LR number and status. Dates are JDE Julian CYYDDD."
+    pk: [XHSHPN]
+    columns:
+      - [XHSHPN, BIGINT, "XHSHPN: shipment number"]
+      - [XHMCU, STRING, "XHMCU: origin branch/plant (12-char right-justified)"]
+      - [XHAN8, BIGINT, "XHAN8: customer address number"]
+      - [XHSHAN, BIGINT, "XHSHAN: ship-to address number"]
+      - [XHSSTS, STRING, "XHSSTS: shipment status (10 created, 20 packed, 30 in transit, 40 at customer / GRN pending, 50 delivered with POD)"]
+      - [XHCARS, BIGINT, "XHCARS: carrier address number (340011 Blue Dart, 340012 Safexpress, 340013 Gati, 340014 TCI Express, 340015 Delhivery, 340016 DTDC)"]
+      - [XHMOT, STRING, "XHMOT: mode of transport (ROAD, AIR)"]
+      - [XHVR01, STRING, "XHVR01: reference = AWB / lorry-receipt number"]
+      - [XHPPDJ, INT, "XHPPDJ: promised ship date (Julian)"]
+      - [XHPDDJ, INT, "XHPDDJ: promised delivery date (Julian)"]
+      - [XHADDJ, INT, "XHADDJ: actual ship date (Julian)"]
+      - [XHDLDJ, INT, "XHDLDJ: actual delivery date from the carrier POD integration (Julian, 0 = not delivered)"]
+      - [XHWGTS, DOUBLE, "XHWGTS: shipment weight"]
+      - [XHWTUM, STRING, "XHWTUM: weight unit of measure"]
+      - [XHDOCO, BIGINT, "XHDOCO: related sales order number"]
+
+silver:
+  silver_tender:
+    domain: tender
+    comment: "Conformed tender header: parsed dates, INR values, standardised government classification."
+    pk: [tender_id]
+    columns:
+      - [tender_id, STRING, "Tender id"]
+      - [tender_ref_no, STRING, "Portal / buyer reference"]
+      - [portal, STRING, "Procurement channel"]
+      - [buyer_name, STRING, "Issuing institution"]
+      - [govt_class, STRING, "Standardised class: CENTRAL_AUTONOMOUS (AIIMS/INI), CENTRAL_GOVT, DEFENCE, ESIC, STATE_GOVT, PSU, PRIVATE"]
+      - [is_government, BOOLEAN, "True for every class except PRIVATE"]
+      - [is_strategic, BOOLEAN, "Strategic flag from the base sheet"]
+      - [strategic_reason, STRING, "Why strategic"]
+      - [buyer_city, STRING, "Buyer city"]
+      - [buyer_state, STRING, "Buyer state"]
+      - [region, STRING, "Sales region"]
+      - [jde_an8, BIGINT, "JDE sold-to address number"]
+      - [tender_title, STRING, "Tender title"]
+      - [franchise_code, STRING, "Primary franchise code"]
+      - [franchise, STRING, "Primary franchise name"]
+      - [publish_date, DATE, "Publish date"]
+      - [bid_due_date, DATE, "Bid due date"]
+      - [bid_open_date, DATE, "Financial bid opening date"]
+      - [estimated_value_inr, DOUBLE, "Estimated value, INR"]
+      - [emd_inr, DOUBLE, "EMD, INR"]
+      - [contract_type, STRING, "Contract type"]
+      - [delivery_period_days, INT, "Delivery period, days"]
+      - [stage, STRING, "Tender stage"]
+      - [po_number, STRING, "Buyer PO number"]
+      - [po_date, DATE, "PO date"]
+      - [required_by_date, DATE, "Delivery due date"]
+      - [sales_owner, STRING, "Key account manager"]
+      - [tender_ops_owner, STRING, "Tender Ops owner"]
+      - [remarks, STRING, "Remarks"]
+  silver_tender_line:
+    domain: tender
+    comment: "Tender BOQ line conformed with the SKU master and the demand team's plan (planned branch, quantity, status, import ETA)."
+    pk: [tender_id, line_no]
+    columns:
+      - [tender_id, STRING, "Tender id"]
+      - [line_no, INT, "BOQ line number"]
+      - [sku, STRING, "Stryker SKU (JDE 2nd item number)"]
+      - [short_item, BIGINT, "JDE short item number"]
+      - [sku_description, STRING, "SKU description (F4101)"]
+      - [franchise_code, STRING, "Franchise of the SKU"]
+      - [requested_qty, INT, "Requested quantity"]
+      - [unit_price_inr, DOUBLE, "Quoted unit price, INR"]
+      - [line_value_inr, DOUBLE, "Line value, INR"]
+      - [required_by_date, DATE, "Required-by date"]
+      - [planned_branch, STRING, "Planned source branch (workbook)"]
+      - [planned_qty, INT, "Planned quantity (workbook)"]
+      - [plan_status, STRING, "Planner status (workbook)"]
+      - [import_eta, DATE, "Import indent ETA (workbook)"]
+      - [demand_planner, STRING, "Demand planner"]
+  silver_bid:
+    domain: bids
+    comment: "Conformed bids with numeric rank and the Stryker flag."
+    pk: [bid_id]
+    columns:
+      - [bid_id, STRING, "Bid row id"]
+      - [tender_id, STRING, "Tender id"]
+      - [bidder_name, STRING, "Bidder"]
+      - [is_stryker, BOOLEAN, "Stryker's own bid"]
+      - [quoted_total_inr, DOUBLE, "Quoted total, INR"]
+      - [rank_no, INT, "Rank after financial opening (1 = L1)"]
+      - [technically_qualified, STRING, "Y / N / PENDING"]
+      - [bid_opened_on, DATE, "Financial opening date"]
+  silver_item:
+    domain: inventory
+    comment: "SKU master conformed from F4101."
+    pk: [sku]
+    columns:
+      - [sku, STRING, "Stryker SKU (IMLITM)"]
+      - [short_item, BIGINT, "IMITM"]
+      - [description, STRING, "IMDSC1 + IMDSC2"]
+      - [franchise_code, STRING, "IMSRP1"]
+      - [product_line, STRING, "IMSRP2"]
+      - [uom, STRING, "Primary UOM"]
+      - [lot_controlled, BOOLEAN, "Lot controlled"]
+      - [list_price_inr, DOUBLE, "List price, INR"]
+  silver_inventory:
+    domain: inventory
+    serve: true
+    comment: "On-hand per SKU x branch x location x lot from F41021 with trimmed branch, Gregorian dates and available = on hand - hard - soft (approved lots only)."
+    pk: [sku, branch, location, lot]
+    columns:
+      - [sku, STRING, "SKU"]
+      - [branch, STRING, "Branch/plant code (trimmed LIMCU)"]
+      - [branch_name, STRING, "Branch/plant name"]
+      - [location, STRING, "Location"]
+      - [lot, STRING, "Lot / serial"]
+      - [lot_status, STRING, "APPROVED or HOLD"]
+      - [on_hand, INT, "LIPQOH"]
+      - [hard_committed, INT, "LIHCOM"]
+      - [soft_committed, INT, "LIPCOM"]
+      - [on_po, INT, "LIPREQ inbound purchase orders"]
+      - [in_transit, INT, "LIQTTR"]
+      - [in_inspection, INT, "LIQTIN"]
+      - [available, INT, "on_hand - hard_committed - soft_committed for approved lots (0 for held lots)"]
+      - [last_receipt_date, DATE, "LILRCJ as a date"]
+      - [updated_date, DATE, "LIUPMJ as a date"]
+  silver_sales_order_line:
+    domain: orders
+    comment: "Tender sales-order lines from F4211: tender id from SDVR01, decoded status, Gregorian dates, line number."
+    pk: [order_no, order_type, line_id]
+    columns:
+      - [order_no, BIGINT, "SDDOCO"]
+      - [order_type, STRING, "SDDCTO"]
+      - [line_id, INT, "SDLNID"]
+      - [line_no, DOUBLE, "SDLNID / 1000"]
+      - [tender_id, STRING, "SDVR01"]
+      - [branch, STRING, "Trimmed SDMCU"]
+      - [sku, STRING, "SDLITM"]
+      - [ordered_qty, INT, "SDUORG"]
+      - [shipped_qty, INT, "SDSOQS"]
+      - [backordered_qty, INT, "SDSOBK"]
+      - [cancelled_qty, INT, "SDSOCN"]
+      - [committed_qty, INT, "Open quantity committed in JDE: ordered - shipped - backordered - cancelled while not ship-confirmed"]
+      - [unit_price_inr, DOUBLE, "SDUPRC"]
+      - [extended_inr, DOUBLE, "SDAEXP"]
+      - [order_date, DATE, "SDTRDJ"]
+      - [promised_date, DATE, "SDPDDJ"]
+      - [ship_date, DATE, "SDADDJ"]
+      - [invoice_no, BIGINT, "SDDOC (null = not invoiced)"]
+      - [invoice_date, DATE, "SDIVD"]
+      - [last_status, STRING, "SDLTTR"]
+      - [next_status, STRING, "SDNXTR"]
+      - [status_label, STRING, "Decoded JDE status"]
+      - [shipment_no, BIGINT, "SDSHPN (null = none)"]
+  silver_invoice:
+    domain: orders
+    comment: "Tax invoices from F03B11 with Gregorian dates and paid flag."
+    pk: [invoice_no]
+    columns:
+      - [invoice_no, BIGINT, "RPDOC"]
+      - [order_no, BIGINT, "RPSDOC"]
+      - [tender_id, STRING, "RPVR01"]
+      - [customer_an8, BIGINT, "RPAN8"]
+      - [invoice_date, DATE, "RPDIVJ"]
+      - [due_date, DATE, "RPDDJ"]
+      - [gross_inr, DOUBLE, "RPAG"]
+      - [open_inr, DOUBLE, "RPAAP"]
+      - [pay_status, STRING, "OPEN or PAID"]
+  silver_shipment:
+    domain: orders
+    comment: "Shipments from F4215 with carrier names, decoded status and Gregorian dates."
+    pk: [shipment_no]
+    columns:
+      - [shipment_no, BIGINT, "XHSHPN"]
+      - [order_no, BIGINT, "XHDOCO"]
+      - [origin_branch, STRING, "Trimmed XHMCU"]
+      - [carrier, STRING, "Carrier name"]
+      - [carrier_integrated, BOOLEAN, "True when the carrier posts POD status into JDE (Delhivery and DTDC do not)"]
+      - [mode, STRING, "ROAD or AIR"]
+      - [awb_no, STRING, "AWB / LR number"]
+      - [status_code, STRING, "XHSSTS"]
+      - [status, STRING, "CREATED, PACKED, IN_TRANSIT, AT_CUSTOMER_GRN_PENDING, DELIVERED"]
+      - [ship_date, DATE, "XHADDJ"]
+      - [promised_delivery_date, DATE, "XHPDDJ"]
+      - [delivered_date, DATE, "XHDLDJ"]
+      - [weight_kg, DOUBLE, "XHWGTS"]
+
+gold:
+  gold_tender_header:
+    domain: tender
+    serve: true
+    comment: "Tender header view for the app: value, government class, L1 status, legacy priority and fulfilment / invoice / shipment roll-ups (JDE-based) next to the legacy tracker."
+    pk: [tender_id]
+    columns:
+      - [tender_id, STRING, "Tender id"]
+      - [tender_ref_no, STRING, "Portal reference"]
+      - [portal, STRING, "Procurement channel"]
+      - [buyer_name, STRING, "Buyer"]
+      - [govt_class, STRING, "Standardised government class"]
+      - [is_government, BOOLEAN, "Government buyer"]
+      - [is_strategic, BOOLEAN, "Strategically important"]
+      - [strategic_reason, STRING, "Why strategic"]
+      - [buyer_city, STRING, "City"]
+      - [buyer_state, STRING, "State"]
+      - [region, STRING, "Region"]
+      - [tender_title, STRING, "Title"]
+      - [franchise_code, STRING, "Primary franchise code"]
+      - [franchise, STRING, "Primary franchise"]
+      - [stage, STRING, "Tender stage"]
+      - [contract_type, STRING, "Contract type"]
+      - [publish_date, DATE, "Publish date"]
+      - [bid_due_date, DATE, "Bid due date"]
+      - [bid_open_date, DATE, "Financial opening date"]
+      - [po_number, STRING, "Buyer PO"]
+      - [po_date, DATE, "PO date"]
+      - [required_by_date, DATE, "Delivery due date"]
+      - [estimated_value_inr, DOUBLE, "Tender value, INR"]
+      - [line_count, INT, "BOQ lines"]
+      - [total_requested_qty, INT, "Requested quantity (all lines)"]
+      - [l1_status, STRING, "WON (Stryker L1), LOST, NOT_OPENED or NO_BID"]
+      - [stryker_rank, INT, "Stryker's rank after financial opening"]
+      - [l1_bidder, STRING, "L1 bidder"]
+      - [l1_value_inr, DOUBLE, "L1 quoted total"]
+      - [stryker_value_inr, DOUBLE, "Stryker quoted total"]
+      - [price_gap_pct, DOUBLE, "(Stryker - L1) / L1, percent (0 when Stryker is L1)"]
+      - [bidder_count, INT, "Bidders in the L1 sheet"]
+      - [legacy_priority, STRING, "Legacy finalized priority mapped to P1..P4 (Critical=P1, High=P2, Medium=P3, Low=P4)"]
+      - [legacy_priority_label, STRING, "Legacy label as written"]
+      - [legacy_finalized_by, STRING, "Who finalized the legacy priority"]
+      - [legacy_finalized_on, DATE, "When"]
+      - [fulfilled_qty, INT, "Shipped quantity per JDE (all lines)"]
+      - [pending_qty, INT, "Requested - shipped for awarded / in-fulfilment tenders"]
+      - [fulfilment_pct, DOUBLE, "Shipped / requested, percent"]
+      - [shortage_lines, INT, "Lines whose uncommitted pending quantity exceeds the planned branch's available stock"]
+      - [short_qty, INT, "Sum of line shortages"]
+      - [invoiced_inr, DOUBLE, "Invoiced value, INR"]
+      - [uninvoiced_shipped_lines, INT, "Order lines ship-confirmed but not invoiced"]
+      - [open_shipments, INT, "Shipments not yet delivered"]
+      - [tracker_supply_pct, DOUBLE, "Legacy tracker supply percent"]
+      - [tracker_drift_pts, DOUBLE, "Tracker percent - JDE percent (points)"]
+      - [sales_owner, STRING, "Key account manager"]
+      - [tender_ops_owner, STRING, "Tender Ops owner"]
+      - [remarks, STRING, "Remarks"]
+  gold_tender_sku_position:
+    domain: fulfilment
+    serve: true
+    comment: "Tender x SKU position: requested vs fulfilled (shipped) vs pending, JDE commitments, on-hand availability at the planned branch and across the network, shortage, SO / invoice / shipment references."
+    pk: [position_id]
+    columns:
+      - [position_id, STRING, "tender_id:line_no"]
+      - [tender_id, STRING, "Tender id"]
+      - [line_no, INT, "BOQ line"]
+      - [sku, STRING, "SKU"]
+      - [sku_description, STRING, "SKU description"]
+      - [franchise_code, STRING, "Franchise"]
+      - [stage, STRING, "Tender stage"]
+      - [requested_qty, INT, "Requested"]
+      - [ordered_qty, INT, "On sales orders (JDE)"]
+      - [fulfilled_qty, INT, "Shipped (JDE)"]
+      - [backordered_qty, INT, "Backordered (JDE)"]
+      - [committed_qty, INT, "Open quantity committed to this line in JDE"]
+      - [pending_qty, INT, "Requested - fulfilled for awarded / in-fulfilment tenders (0 otherwise)"]
+      - [uncovered_qty, INT, "Pending - committed: demand still needing stock"]
+      - [unit_price_inr, DOUBLE, "Quoted unit price"]
+      - [line_value_inr, DOUBLE, "Line value"]
+      - [required_by_date, DATE, "Required by"]
+      - [planned_branch, STRING, "Planned branch"]
+      - [plan_status, STRING, "Planner status"]
+      - [import_eta, DATE, "Import ETA"]
+      - [available_at_branch, INT, "Available (free) stock at the planned branch"]
+      - [available_network, INT, "Available stock across every branch"]
+      - [shortage_qty, INT, "max(0, uncovered - available at the planned branch), ignoring competing tenders"]
+      - [best_alt_branch, STRING, "Other branch with the most available stock"]
+      - [best_alt_available, INT, "Its available stock"]
+      - [so_refs, STRING, "Sales-order line references (order-type-line)"]
+      - [invoice_refs, STRING, "Invoice numbers"]
+      - [shipment_refs, STRING, "Shipment numbers"]
+      - [shipment_status, STRING, "Least advanced shipment status of the line"]
+      - [position_status, STRING, "PIPELINE, OPEN, PARTIAL, FULFILLED, CLOSED_LOST, CANCELLED"]
+  gold_sku_branch_inventory:
+    domain: inventory
+    serve: true
+    comment: "SKU x branch inventory position: on hand, hard / soft committed, available, held, inbound, tender demand still uncovered, pipeline demand, quantity planned for lost tenders, net position and cover status."
+    pk: [sku, branch]
+    columns:
+      - [sku, STRING, "SKU"]
+      - [sku_description, STRING, "Description"]
+      - [franchise_code, STRING, "Franchise"]
+      - [branch, STRING, "Branch code"]
+      - [branch_name, STRING, "Branch name"]
+      - [on_hand, INT, "On hand (all lots)"]
+      - [hard_committed, INT, "Hard committed"]
+      - [soft_committed, INT, "Soft committed"]
+      - [available, INT, "Available (approved lots)"]
+      - [held_qty, INT, "On quality hold"]
+      - [on_po, INT, "Inbound purchase orders"]
+      - [lot_count, INT, "Lots / serials"]
+      - [tender_uncovered_demand, INT, "Uncovered pending demand of awarded / in-fulfilment tenders planned here"]
+      - [pipeline_demand, INT, "Requested quantity of open bids (pre-award) planned here"]
+      - [lost_tender_planned_qty, INT, "Quantity planned / reserved for tenders that were lost (to release)"]
+      - [net_position, INT, "available - tender_uncovered_demand"]
+      - [cover_status, STRING, "SHORT, TIGHT, OK or EXCESS"]
+  gold_order_trace:
+    domain: orders
+    serve: true
+    comment: "Order-to-delivery trace per tender sales-order line: SO line, invoice and shipment joined, with the trace status."
+    pk: [trace_id]
+    columns:
+      - [trace_id, STRING, "order_no-order_type-line_id"]
+      - [tender_id, STRING, "Tender id"]
+      - [order_no, BIGINT, "Sales order"]
+      - [order_type, STRING, "Order type"]
+      - [line_id, INT, "SDLNID"]
+      - [line_no, DOUBLE, "Line number"]
+      - [sku, STRING, "SKU"]
+      - [sku_description, STRING, "Description"]
+      - [branch, STRING, "Shipping branch"]
+      - [ordered_qty, INT, "Ordered"]
+      - [shipped_qty, INT, "Shipped"]
+      - [backordered_qty, INT, "Backordered"]
+      - [committed_qty, INT, "Committed"]
+      - [extended_inr, DOUBLE, "Extended price"]
+      - [order_date, DATE, "Order date"]
+      - [promised_date, DATE, "Promised"]
+      - [ship_date, DATE, "Shipped on"]
+      - [invoice_no, BIGINT, "Invoice"]
+      - [invoice_date, DATE, "Invoice date"]
+      - [invoice_gross_inr, DOUBLE, "Invoice gross (whole invoice)"]
+      - [invoice_open_inr, DOUBLE, "Invoice open amount"]
+      - [invoice_pay_status, STRING, "OPEN or PAID"]
+      - [shipment_no, BIGINT, "Shipment"]
+      - [carrier, STRING, "Carrier"]
+      - [carrier_integrated, BOOLEAN, "Carrier posts POD into JDE"]
+      - [awb_no, STRING, "AWB / LR"]
+      - [shipment_status, STRING, "Shipment status"]
+      - [promised_delivery_date, DATE, "Promised delivery"]
+      - [delivered_date, DATE, "Delivered (POD)"]
+      - [jde_status, STRING, "Decoded JDE status"]
+      - [trace_status, STRING, "RESERVATION_OPEN, BACKORDERED, AWAITING_PICK, AWAITING_SHIPMENT, SHIPPED_NOT_INVOICED, INVOICED_IN_TRANSIT, DELIVERED, CLOSED"]
+  gold_tender_bids:
+    domain: bids
+    serve: true
+    comment: "Bid board per tender: every bidder with rank, quoted total and the gap to L1."
+    pk: [bid_id]
+    columns:
+      - [bid_id, STRING, "Bid row id"]
+      - [tender_id, STRING, "Tender id"]
+      - [bidder_name, STRING, "Bidder"]
+      - [is_stryker, BOOLEAN, "Stryker's bid"]
+      - [quoted_total_inr, DOUBLE, "Quoted total"]
+      - [rank_no, INT, "Rank (1 = L1)"]
+      - [technically_qualified, STRING, "Technical outcome"]
+      - [bid_opened_on, DATE, "Opened on"]
+      - [gap_to_l1_pct, DOUBLE, "Gap to the L1 bid, percent"]

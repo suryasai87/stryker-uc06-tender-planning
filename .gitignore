@@ -1,0 +1,11 @@
+node_modules/
+frontend/node_modules/
+app/static/
+__pycache__/
+*.pyc
+.pytest_cache/
+.databricks/
+.venv/
+.env
+.stage/
+docs/screenshots/*.webm

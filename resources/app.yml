@@ -1,0 +1,58 @@
+# Databricks App — every TP_* setting the backend reads (app/backend/core/config.py) comes from here.
+# The deployer (CLI current user) is the bootstrap admin via BOOTSTRAP_ADMINS; more roles are granted in the app.
+# Resources granted to the app service principal on deploy:
+#   sql-warehouse  CAN_USE                 -> TP_WAREHOUSE_ID (warehouse read tier + serving refresh)
+#   postgres       CAN_CONNECT_AND_CREATE  -> creates the SP's LAKEBASE_OAUTH_V1 role; the SP creates + owns its schema
+#   build-job      CAN_MANAGE_RUN          -> Admin "Run lakehouse build"
+resources:
+  apps:
+    tp_app:
+      name: ${var.app_name}
+      description: "UC06 Tender Planning & Tracking (Stryker India GLO): tender pipeline, explainable priority with Business Head review, SLA reminders/escalations, inventory planning, fulfilment, SO/invoice/shipment trace, maker-checker manual updates (synthetic data)"
+      source_code_path: ../app
+      config:
+        command: ["python", "app.py"]
+        env:
+          - name: TP_APP_NAME
+            value: ${var.app_name}
+          - name: TP_CATALOG
+            value: ${var.catalog}
+          - name: TP_SCHEMA
+            value: ${var.schema}
+          - name: TP_WAREHOUSE_ID
+            value_from: sql-warehouse
+          - name: TP_LAKEBASE_PROJECT
+            value: ${var.lakebase_project}
+          - name: TP_LAKEBASE_BRANCH
+            value: production
+          - name: TP_LAKEBASE_ENDPOINT
+            value: primary
+          - name: TP_LAKEBASE_DATABASE
+            value: databricks_postgres
+          - name: TP_PG_SCHEMA
+            value: ${var.pg_schema}
+          - name: BOOTSTRAP_ADMINS
+            value: ${workspace.current_user.userName}
+          - name: TP_BUILD_JOB_ID
+            value: ${resources.jobs.tp_build.id}
+          - name: TP_ALLOW_MUTATIONS
+            value: "true"
+          - name: TP_VIEW_AS
+            value: "true"
+      resources:
+        - name: sql-warehouse
+          description: Warehouse read tier and serving refresh
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: postgres
+          description: Lakebase production branch of the shared project (app-owned schema)
+          postgres:
+            branch: projects/${var.lakebase_project}/branches/production
+            database: projects/${var.lakebase_project}/branches/production/databases/databricks-postgres
+            permission: CAN_CONNECT_AND_CREATE
+        - name: build-job
+          description: Lakehouse build job (Admin can trigger it)
+          job:
+            id: ${resources.jobs.tp_build.id}
+            permission: CAN_MANAGE_RUN

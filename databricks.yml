@@ -1,0 +1,53 @@
+# =============================================================================
+# stryker-uc06-tender-planning — Declarative Automation Bundle
+#
+#   job  ${var.app_name}-build   build_lakehouse (bronze -> silver -> gold, comments, gates) -> grant_app (UC grants for the app SP)
+#   app  ${var.app_name}         FastAPI + React monolith (resources/app.yml); Lakebase = shared project stryker-demo,
+#                                branch production, Postgres schema owned by the app SP (startup migrations)
+#
+#   scripts/deploy.sh   (frontend build -> bundle deploy -> bundle run app -> verify)
+# =============================================================================
+bundle:
+  name: stryker_uc06_tender_planning
+
+include:
+  - resources/*.yml
+
+sync:
+  include:
+    - app/static/**
+  exclude:
+    - frontend/**
+    - "**/__pycache__/**"
+    - "**/.pytest_cache/**"
+    - docs/**
+    - tests/**
+    - .stage/**
+
+variables:
+  app_name:
+    description: Databricks App name (also the prefix of every other resource)
+    default: stryker-uc06-tender-planning
+  catalog:
+    description: Unity Catalog catalog holding the schema
+    default: serverless_stable_bico5u_catalog
+  schema:
+    description: UC schema of the bronze / silver / gold tables
+    default: stryker_uc06_tender_planning
+  pg_schema:
+    description: Postgres schema the app SP creates and owns in the Lakebase database
+    default: stryker_uc06_tender_planning
+  warehouse_id:
+    description: SQL warehouse (lakehouse build + warehouse read tier)
+    default: caa78c73ee203340
+  lakebase_project:
+    description: Lakebase project (shared, pre-existing - never created or modified by this bundle)
+    default: stryker-demo
+
+targets:
+  dev:
+    default: true
+    mode: production
+    workspace:
+      host: https://fevm-serverless-stable-bico5u.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/dev
